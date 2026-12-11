@@ -30,9 +30,6 @@ tests/Tankbuch.Core.Tests/  xUnit-Tests für Statistik, Merge, URL-Normalisierun
 3. `Tankbuch.slnx` in Rider öffnen, Restore laufen lassen, Gerät per USB verbinden, `Tankbuch.App` starten
 4. Tests: `dotnet test tests/Tankbuch.Core.Tests`
 
-> Der Code wurde ohne Compiler geschrieben (kein .NET in der Erstellungsumgebung). Kleinere Build-Fehler
-> beim ersten Restore – vor allem Paketversionen (`Xamarin.AndroidX.Work.Runtime`) – bitte in Rider anpassen.
-
 ## Funktionen
 
 | Bereich | Umsetzung |
