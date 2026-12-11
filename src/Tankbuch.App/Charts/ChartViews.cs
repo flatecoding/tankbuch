@@ -37,6 +37,23 @@ public abstract class ChartView : GraphicsView, IDrawable
         Drawable = this;
         HeightRequest = 200;
         BackgroundColor = Colors.Transparent;
+        // Farben hängen vom Design ab – bei einem Wechsel (System oder Einstellung) neu zeichnen.
+        Loaded += (_, _) =>
+        {
+            if (Application.Current is { } app)
+            {
+                app.RequestedThemeChanged += OnThemeChanged;
+            }
+
+            Invalidate();
+        };
+        Unloaded += (_, _) =>
+        {
+            if (Application.Current is { } app)
+            {
+                app.RequestedThemeChanged -= OnThemeChanged;
+            }
+        };
         // Nur ein echtes Antippen wählt aus – wer über das Diagramm scrollt, soll nichts auswählen.
         StartInteraction += (_, e) =>
         {
@@ -116,6 +133,8 @@ public abstract class ChartView : GraphicsView, IDrawable
 
         DrawChart(canvas, dirtyRect, ChartColors.Current);
     }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Invalidate();
 
     protected abstract void DrawChart(ICanvas canvas, RectF rect, ChartColors colors);
 

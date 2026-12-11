@@ -50,6 +50,7 @@ Visual Studio on Windows works as well (workload *.NET Multi-platform App UI dev
 | Backup | export the database (share menu) and import it (merged with the existing data) |
 | Sync | on start, when returning to the app, after saving, in the background (15 min – 12 h), optionally Wi-Fi only |
 | Languages | English and German, following the phone's language (see below) |
+| Appearance | light, dark or following the system (*Settings → Appearance*), switches instantly |
 
 ## Sign-in & passkey
 

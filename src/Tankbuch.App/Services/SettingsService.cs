@@ -52,6 +52,31 @@ public sealed class SettingsService
         }
     }
 
+    /// <summary>Hell, dunkel oder wie im System eingestellt (<see cref="AppTheme.Unspecified"/>).</summary>
+    public AppTheme Theme
+    {
+        get => _prefs.Get(nameof(Theme), (int)AppTheme.Unspecified) switch
+        {
+            (int)AppTheme.Light => AppTheme.Light,
+            (int)AppTheme.Dark => AppTheme.Dark,
+            _ => AppTheme.Unspecified,
+        };
+        set
+        {
+            _prefs.Set(nameof(Theme), (int)value);
+            ApplyTheme();
+        }
+    }
+
+    /// <summary>Setzt das Design für die laufende App; wirkt sofort auf alle Seiten.</summary>
+    public void ApplyTheme()
+    {
+        if (Application.Current is { } app)
+        {
+            app.UserAppTheme = Theme;
+        }
+    }
+
     /// <summary>Automatische Synchronisation nur im WLAN (manuell geht immer).</summary>
     public bool WifiOnly
     {

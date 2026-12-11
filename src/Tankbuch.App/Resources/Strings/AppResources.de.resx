@@ -519,6 +519,21 @@ Name des Profils:</value>
   <data name="SettingsSyncNow" xml:space="preserve">
     <value>Jetzt synchronisieren</value>
   </data>
+  <data name="SettingsAppearanceHeader" xml:space="preserve">
+    <value>DARSTELLUNG</value>
+  </data>
+  <data name="SettingsTheme" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Wie System</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
   <data name="SettingsBackupHeader" xml:space="preserve">
     <value>SICHERUNG</value>
   </data>

@@ -84,6 +84,17 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Gilt für das ganze Gerät, unabhängig vom Profil -->
+            <Label Text="{x:Static res:AppResources.SettingsAppearanceHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{x:Static res:AppResources.SettingsTheme}" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Picker Title="{x:Static res:AppResources.SettingsTheme}"
+                            ItemsSource="{Binding Themes}"
+                            SelectedItem="{Binding SelectedTheme}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Label Text="{x:Static res:AppResources.SettingsBackupHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" />
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="6">

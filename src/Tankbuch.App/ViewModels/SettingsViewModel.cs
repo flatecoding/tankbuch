@@ -17,6 +17,11 @@ public sealed record IntervalOption(int Minutes, string Display)
     public override string ToString() => Display;
 }
 
+public sealed record ThemeOption(AppTheme Theme, string Display)
+{
+    public override string ToString() => Display;
+}
+
 public partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
@@ -87,6 +92,9 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _wifiOnly;
 
+    [ObservableProperty]
+    private ThemeOption? _selectedTheme;
+
     public SettingsViewModel(SettingsService settings, ProfileService profiles, DatabaseProvider databases, SyncCoordinator sync, IBackgroundSyncScheduler scheduler)
     {
         _settings = settings;
@@ -101,6 +109,13 @@ public partial class SettingsViewModel : ObservableObject
             ? AppResources.SettingsIntervalMinutes.Fmt(m)
             : m == 60 ? AppResources.SettingsIntervalHourly : AppResources.SettingsIntervalHours.Fmt(m / 60)))
         .ToList();
+
+    public IReadOnlyList<ThemeOption> Themes { get; } =
+    [
+        new(AppTheme.Unspecified, AppResources.ThemeSystem),
+        new(AppTheme.Light, AppResources.ThemeLight),
+        new(AppTheme.Dark, AppResources.ThemeDark),
+    ];
 
     public bool BackgroundSupported => _scheduler.IsSupported;
 
@@ -161,6 +176,7 @@ public partial class SettingsViewModel : ObservableObject
             BackgroundSyncEnabled = _settings.BackgroundSyncEnabled;
             WifiOnly = _settings.WifiOnly;
             SelectedInterval = Intervals.FirstOrDefault(i => i.Minutes == _settings.BackgroundIntervalMinutes) ?? Intervals[2];
+            SelectedTheme = Themes.FirstOrDefault(t => t.Theme == _settings.Theme) ?? Themes[0];
             IsSyncing = _sync.IsSyncing;
         }
         finally
@@ -210,6 +226,11 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnSelectedIntervalChanged(IntervalOption? value)
     {
         if (!_loading && value is not null) _settings.BackgroundIntervalMinutes = value.Minutes;
+    }
+
+    partial void OnSelectedThemeChanged(ThemeOption? value)
+    {
+        if (!_loading && value is not null) _settings.Theme = value.Theme;
     }
 
     partial void OnWifiOnlyChanged(bool value)

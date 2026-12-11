@@ -11,6 +11,10 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+#if ANDROID
+        // Statusleiste im Design der Titelleiste färben (siehe TankbuchShellRenderer)
+        builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<Shell, Droid.TankbuchShellRenderer>());
+#endif
 
         // Ein gemeinsamer HttpClient. SocketsHttpHandler statt des Android-Standard-Handlers,
         // weil dieser keine WebDAV-Methoden wie MKCOL unterstützt.

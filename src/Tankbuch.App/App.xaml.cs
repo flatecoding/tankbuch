@@ -19,6 +19,9 @@ public partial class App : Application
         _profiles = profiles;
         _scheduler = scheduler;
 
+        // Gewähltes Design (hell/dunkel/wie System) vor dem ersten Anzeigen setzen.
+        UserAppTheme = _settings.Theme;
+
         // Hintergrund-Sync gemäß Einstellungen (neu) einplanen.
         _scheduler.Apply(_settings);
         _settings.BackgroundSyncSettingsChanged += (_, _) => _scheduler.Apply(_settings);
