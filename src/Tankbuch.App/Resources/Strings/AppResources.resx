@@ -1,0 +1,729 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Vehicle" xml:space="preserve">
+    <value>Vehicle</value>
+  </data>
+  <data name="Vehicles" xml:space="preserve">
+    <value>Vehicles</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Profiles" xml:space="preserve">
+    <value>Profiles</value>
+  </data>
+  <data name="Sync" xml:space="preserve">
+    <value>Sync</value>
+    <comment>Titel von Sync-Meldungen</comment>
+  </data>
+  <data name="AverageValue" xml:space="preserve">
+    <value>avg. {0}</value>
+    <comment>Durchschnitt, {0} = Wert mit Einheit</comment>
+  </data>
+  <data name="PendingPriceOne" xml:space="preserve">
+    <value>1 price pending</value>
+  </data>
+  <data name="PendingPriceMany" xml:space="preserve">
+    <value>{0} prices pending</value>
+  </data>
+  <data name="MonthAbbreviations" xml:space="preserve">
+    <value>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec</value>
+    <comment>Genau 12 Monatskürzel, getrennt durch |</comment>
+  </data>
+  <data name="RelativeNever" xml:space="preserve">
+    <value>never</value>
+  </data>
+  <data name="RelativeJustNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="RelativeMinutes" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="RelativeHours" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="SyncLocalOnly" xml:space="preserve">
+    <value>Stored on this device only</value>
+  </data>
+  <data name="NoProfileSignedIn" xml:space="preserve">
+    <value>No profile signed in.</value>
+  </data>
+  <data name="SyncNoInternet" xml:space="preserve">
+    <value>No internet connection.</value>
+  </data>
+  <data name="SyncWifiOnly" xml:space="preserve">
+    <value>Automatic sync only on Wi-Fi.</value>
+  </data>
+  <data name="SyncNoAppPassword" xml:space="preserve">
+    <value>No app password stored. Please sign in to the profile again.</value>
+  </data>
+  <data name="SyncTimeout" xml:space="preserve">
+    <value>The connection to the Nextcloud timed out.</value>
+  </data>
+  <data name="SyncUnreachable" xml:space="preserve">
+    <value>Nextcloud not reachable: {0}</value>
+  </data>
+  <data name="SyncFailed" xml:space="preserve">
+    <value>Sync failed: {0}</value>
+  </data>
+  <data name="VehiclesAdd" xml:space="preserve">
+    <value>+ Vehicle</value>
+  </data>
+  <data name="VehiclesEmptyTitle" xml:space="preserve">
+    <value>No vehicles yet</value>
+  </data>
+  <data name="VehiclesAddButton" xml:space="preserve">
+    <value>Add vehicle</value>
+  </data>
+  <data name="VehiclesEmptyHintLocal" xml:space="preserve">
+    <value>Add a new vehicle.</value>
+  </data>
+  <data name="VehiclesEmptyHintSync" xml:space="preserve">
+    <value>Add a new vehicle. Pull down to sync.</value>
+  </data>
+  <data name="VehiclesNoConsumption" xml:space="preserve">
+    <value>Consumption not available yet</value>
+  </data>
+  <data name="VehiclesNoEntries" xml:space="preserve">
+    <value>No entries yet</value>
+  </data>
+  <data name="VehiclesLastEntry" xml:space="preserve">
+    <value>Last: {0}</value>
+  </data>
+  <data name="VehiclesStatusLocal" xml:space="preserve">
+    <value>{0} · this device only</value>
+    <comment>{0} = Profilname</comment>
+  </data>
+  <data name="VehiclesStatusSync" xml:space="preserve">
+    <value>{0} · synced {1} {2}</value>
+    <comment>{0} = Profilname, {1} = Zeitpunkt, {2} = Status-Symbol</comment>
+  </data>
+  <data name="VehicleNewTitle" xml:space="preserve">
+    <value>New vehicle</value>
+  </data>
+  <data name="VehicleEditTitle" xml:space="preserve">
+    <value>Edit vehicle</value>
+  </data>
+  <data name="VehicleName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="VehicleNamePlaceholder" xml:space="preserve">
+    <value>Vehicle name</value>
+  </data>
+  <data name="VehicleLicensePlate" xml:space="preserve">
+    <value>Licence plate (optional)</value>
+  </data>
+  <data name="VehicleLicensePlatePlaceholder" xml:space="preserve">
+    <value>e.g. AB12 CDE</value>
+  </data>
+  <data name="VehicleEnergyType" xml:space="preserve">
+    <value>Fuel type</value>
+  </data>
+  <data name="VehicleEnergyTypeHint" xml:space="preserve">
+    <value>Electric: amounts in kWh and prices per kWh. Otherwise in litres.</value>
+  </data>
+  <data name="VehicleNotes" xml:space="preserve">
+    <value>Notes (optional)</value>
+  </data>
+  <data name="VehicleNotesPlaceholder" xml:space="preserve">
+    <value>e.g. tyre size, charging card …</value>
+  </data>
+  <data name="VehicleDelete" xml:space="preserve">
+    <value>Delete vehicle</value>
+  </data>
+  <data name="VehicleMissingTitle" xml:space="preserve">
+    <value>Missing information</value>
+  </data>
+  <data name="VehicleMissingName" xml:space="preserve">
+    <value>Please enter a name for the vehicle.</value>
+  </data>
+  <data name="VehicleDeleteTitle" xml:space="preserve">
+    <value>Delete vehicle?</value>
+  </data>
+  <data name="VehicleDeleteMessage" xml:space="preserve">
+    <value>"{0}" and all its entries will be deleted on all devices.</value>
+  </data>
+  <data name="EntriesAdd" xml:space="preserve">
+    <value>+ Entry</value>
+  </data>
+  <data name="EntriesOnlyPending" xml:space="preserve">
+    <value>Only pending prices</value>
+  </data>
+  <data name="EntriesEmptyTitle" xml:space="preserve">
+    <value>No entries</value>
+  </data>
+  <data name="EntriesEmptyHint" xml:space="preserve">
+    <value>Tap “+ Entry” to record the first refuel or charge.</value>
+  </data>
+  <data name="EntryPartial" xml:space="preserve">
+    <value>Partial fill</value>
+  </data>
+  <data name="EntryPendingBadge" xml:space="preserve">
+    <value>● Price pending</value>
+  </data>
+  <data name="EntriesConsumptionLater" xml:space="preserve">
+    <value>Consumption is shown from the second full entry</value>
+  </data>
+  <data name="EntriesTracked" xml:space="preserve">
+    <value>{0} recorded · {1} total</value>
+    <comment>{0} = Strecke, {1} = Kosten</comment>
+  </data>
+  <data name="EntriesPendingCount" xml:space="preserve">
+    <value>{0} pending</value>
+  </data>
+  <data name="EntryPricePending" xml:space="preserve">
+    <value>Price pending</value>
+  </data>
+  <data name="EntryFirst" xml:space="preserve">
+    <value>First entry</value>
+  </data>
+  <data name="EntryDistanceSinceRefuel" xml:space="preserve">
+    <value>+ {0} since last refuel</value>
+  </data>
+  <data name="EntryDistanceSinceCharge" xml:space="preserve">
+    <value>+ {0} since last charge</value>
+  </data>
+  <data name="EntryNewTitle" xml:space="preserve">
+    <value>New entry</value>
+  </data>
+  <data name="EntryAddRefuelTitle" xml:space="preserve">
+    <value>Add refuel</value>
+  </data>
+  <data name="EntryAddChargeTitle" xml:space="preserve">
+    <value>Add charge</value>
+  </data>
+  <data name="EntryEditRefuelTitle" xml:space="preserve">
+    <value>Edit refuel</value>
+  </data>
+  <data name="EntryEditChargeTitle" xml:space="preserve">
+    <value>Edit charge</value>
+  </data>
+  <data name="EntryDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="EntryOdometer" xml:space="preserve">
+    <value>Total odometer (km)</value>
+  </data>
+  <data name="EntryOdometerPlaceholder" xml:space="preserve">
+    <value>e.g. 123456</value>
+  </data>
+  <data name="EntryAmountFuel" xml:space="preserve">
+    <value>Amount fueled (litres)</value>
+  </data>
+  <data name="EntryAmountCharge" xml:space="preserve">
+    <value>Amount charged (kWh)</value>
+  </data>
+  <data name="EntryAmountPlaceholder" xml:space="preserve">
+    <value>e.g. 42.37</value>
+  </data>
+  <data name="EntryPricePerUnit" xml:space="preserve">
+    <value>Price per {0} ({1}) – leave empty if not known yet</value>
+    <comment>{0} = Einheit (l oder kWh), {1} = Währungssymbol</comment>
+  </data>
+  <data name="EntryPricePlaceholder" xml:space="preserve">
+    <value>e.g. 1.739</value>
+  </data>
+  <data name="EntryTotalPrice" xml:space="preserve">
+    <value>Total price ({0}) – calculates the price per unit</value>
+    <comment>{0} = Währungssymbol</comment>
+  </data>
+  <data name="EntryTotalPricePlaceholder" xml:space="preserve">
+    <value>e.g. 73.68</value>
+  </data>
+  <data name="EntryFullRefuel" xml:space="preserve">
+    <value>Full tank (used for consumption)</value>
+  </data>
+  <data name="EntryFullCharge" xml:space="preserve">
+    <value>Fully charged (used for consumption)</value>
+  </data>
+  <data name="EntryNote" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="EntryNotePlaceholder" xml:space="preserve">
+    <value>e.g. charging point, petrol station, invoice number</value>
+  </data>
+  <data name="EntryDelete" xml:space="preserve">
+    <value>Delete entry</value>
+  </data>
+  <data name="EntryFirstForVehicle" xml:space="preserve">
+    <value>First entry for this vehicle.</value>
+  </data>
+  <data name="EntryDistanceHintRefuel" xml:space="preserve">
+    <value>{0} since the last refuel (previously {1})</value>
+  </data>
+  <data name="EntryDistanceHintCharge" xml:space="preserve">
+    <value>{0} since the last charge (previously {1})</value>
+  </data>
+  <data name="EntryOdometerLower" xml:space="preserve">
+    <value>⚠ Lower than the previous reading ({0})</value>
+  </data>
+  <data name="EntryPreviousOdometer" xml:space="preserve">
+    <value>Previous reading: {0}</value>
+  </data>
+  <data name="EntryOdometerTitle" xml:space="preserve">
+    <value>Odometer</value>
+  </data>
+  <data name="EntryOdometerInvalid" xml:space="preserve">
+    <value>Please enter the total odometer reading as a whole number.</value>
+  </data>
+  <data name="EntryAmountTitle" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="EntryAmountInvalid" xml:space="preserve">
+    <value>Please enter the amount in {0}.</value>
+  </data>
+  <data name="EntryPriceTitle" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="EntryPriceInvalid" xml:space="preserve">
+    <value>The price per unit is not a valid number.</value>
+  </data>
+  <data name="EntryCheckOdometerTitle" xml:space="preserve">
+    <value>Check odometer</value>
+  </data>
+  <data name="EntryCheckOdometerMessage" xml:space="preserve">
+    <value>The odometer reading is lower than in the previous entry ({0}). Save anyway?</value>
+  </data>
+  <data name="EntryDeleteTitle" xml:space="preserve">
+    <value>Delete entry?</value>
+  </data>
+  <data name="EntryDeleteMessage" xml:space="preserve">
+    <value>The entry will be deleted on all devices.</value>
+  </data>
+  <data name="LoginServerAddress" xml:space="preserve">
+    <value>Nextcloud address</value>
+  </data>
+  <data name="LoginServerPlaceholder" xml:space="preserve">
+    <value>cloud.example.com</value>
+  </data>
+  <data name="LoginButton" xml:space="preserve">
+    <value>Sign in with Nextcloud</value>
+  </data>
+  <data name="LoginBrowserHint" xml:space="preserve">
+    <value>In the browser you can sign in with your password or – if set up in your Nextcloud – with a passkey. The app only receives its own app password, which you can revoke at any time in your Nextcloud under Settings → Security.</value>
+  </data>
+  <data name="LoginWithoutNextcloud" xml:space="preserve">
+    <value>Without Nextcloud</value>
+  </data>
+  <data name="LoginLocalHint" xml:space="preserve">
+    <value>The database is stored on this device only – ideal if you use Tankbuch on your own or want to try the app. You can export backups in the settings and connect a Nextcloud at any time later.</value>
+  </data>
+  <data name="LoginUseLocally" xml:space="preserve">
+    <value>Use on this device only</value>
+  </data>
+  <data name="LoginIntroConnect" xml:space="preserve">
+    <value>The local profile "{0}" will be connected to your Nextcloud. Existing entries are kept and transferred to the file in your Nextcloud on the first sync.</value>
+  </data>
+  <data name="LoginIntro" xml:space="preserve">
+    <value>Sign in with your Nextcloud. The data is stored as an SQLite file in your Nextcloud. Without Nextcloud it stays on this device only.</value>
+  </data>
+  <data name="LoginUseLocallyTitle" xml:space="preserve">
+    <value>Use without Nextcloud</value>
+  </data>
+  <data name="LoginUseLocallyMessage" xml:space="preserve">
+    <value>The data is stored on this device only. You can connect the profile to a Nextcloud later in the settings.
+
+Profile name:</value>
+  </data>
+  <data name="LoginConnecting" xml:space="preserve">
+    <value>Connecting to Nextcloud …</value>
+  </data>
+  <data name="LoginWaitForBrowser" xml:space="preserve">
+    <value>Please sign in in the browser – with password or passkey – and grant access. Then come back here.</value>
+  </data>
+  <data name="LoginReadingUser" xml:space="preserve">
+    <value>Login received, reading user data …</value>
+  </data>
+  <data name="LoginCancelled" xml:space="preserve">
+    <value>Login cancelled.</value>
+  </data>
+  <data name="LoginFailed" xml:space="preserve">
+    <value>Login failed</value>
+  </data>
+  <data name="ProfilesAdd" xml:space="preserve">
+    <value>+ Profile</value>
+  </data>
+  <data name="ProfilesHint" xml:space="preserve">
+    <value>Tap to switch. Each profile has its own data – with its own Nextcloud login or on this device only.</value>
+  </data>
+  <data name="ProfileLocalSubtitle" xml:space="preserve">
+    <value>On this device only (without Nextcloud)</value>
+  </data>
+  <data name="ProfileDelete" xml:space="preserve">
+    <value>Delete profile</value>
+  </data>
+  <data name="ProfileSignOut" xml:space="preserve">
+    <value>Sign out &amp; remove</value>
+  </data>
+  <data name="ProfileActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ProfileDeleteLocalTitle" xml:space="preserve">
+    <value>Delete local profile?</value>
+  </data>
+  <data name="ProfileDeleteLocalMessage" xml:space="preserve">
+    <value>"{0}" and all its vehicles and entries will be permanently deleted from this device. Without an exported backup the data cannot be restored.</value>
+  </data>
+  <data name="ProfileDeleteLocalAccept" xml:space="preserve">
+    <value>Delete permanently</value>
+  </data>
+  <data name="ProfileRemoveTitle" xml:space="preserve">
+    <value>Remove profile?</value>
+  </data>
+  <data name="ProfileRemoveMessage" xml:space="preserve">
+    <value>"{0}" will be signed out on this device and the app password on the Nextcloud will be revoked. The file on the Nextcloud is kept. Changes that have not been synced yet will be lost.</value>
+  </data>
+  <data name="ProfileRemoveAccept" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="SettingsProfileHeader" xml:space="preserve">
+    <value>PROFILE</value>
+  </data>
+  <data name="SettingsManageProfiles" xml:space="preserve">
+    <value>Manage profiles</value>
+  </data>
+  <data name="SettingsStorageHeader" xml:space="preserve">
+    <value>STORAGE</value>
+  </data>
+  <data name="SettingsLocalHint" xml:space="preserve">
+    <value>The database is stored on this device only. If you uninstall the app or remove the profile, the data is gone – so export a backup from time to time.</value>
+  </data>
+  <data name="SettingsConnectNextcloud" xml:space="preserve">
+    <value>Connect to Nextcloud</value>
+  </data>
+  <data name="SettingsConnectHint" xml:space="preserve">
+    <value>Existing entries are kept and transferred to the Nextcloud on the first sync.</value>
+  </data>
+  <data name="SettingsRemoteHeader" xml:space="preserve">
+    <value>LOCATION IN THE NEXTCLOUD</value>
+  </data>
+  <data name="SettingsFolder" xml:space="preserve">
+    <value>Folder (empty = root folder)</value>
+  </data>
+  <data name="SettingsFileName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="SettingsShareHint" xml:space="preserve">
+    <value>For a shared Tankbuch, share the folder in the Nextcloud with your partner. Each person enters the path under which the folder appears for them.</value>
+  </data>
+  <data name="SettingsApplyLocation" xml:space="preserve">
+    <value>Apply location</value>
+  </data>
+  <data name="SettingsSyncHeader" xml:space="preserve">
+    <value>SYNC</value>
+  </data>
+  <data name="SettingsSyncOnStart" xml:space="preserve">
+    <value>When opening the app</value>
+  </data>
+  <data name="SettingsSyncOnResume" xml:space="preserve">
+    <value>When returning to the app</value>
+  </data>
+  <data name="SettingsSyncAfterSave" xml:space="preserve">
+    <value>After saving</value>
+  </data>
+  <data name="SettingsSyncBackground" xml:space="preserve">
+    <value>In the background (app closed)</value>
+  </data>
+  <data name="SettingsInterval" xml:space="preserve">
+    <value>Interval</value>
+  </data>
+  <data name="SettingsWifiOnly" xml:space="preserve">
+    <value>Automatically on Wi-Fi only</value>
+  </data>
+  <data name="SettingsSyncNow" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="SettingsBackupHeader" xml:space="preserve">
+    <value>BACKUP</value>
+  </data>
+  <data name="SettingsBackupHint" xml:space="preserve">
+    <value>Exports a copy of the database (e.g. to Google Drive, by email or to Files). On import, the entries of a backup are merged with the existing ones – this also lets you move to a new phone.</value>
+  </data>
+  <data name="SettingsExport" xml:space="preserve">
+    <value>Export backup</value>
+  </data>
+  <data name="SettingsImport" xml:space="preserve">
+    <value>Import backup</value>
+  </data>
+  <data name="SettingsDevHeader" xml:space="preserve">
+    <value>DEVELOPMENT</value>
+  </data>
+  <data name="SettingsDemoHint" xml:space="preserve">
+    <value>Adds two example vehicles (diesel and electric) with entries from the last two years or so – including partial fills and pending prices. Your own vehicles stay unchanged.</value>
+  </data>
+  <data name="SettingsDemoAdd" xml:space="preserve">
+    <value>Add example data</value>
+  </data>
+  <data name="SettingsDemoRemove" xml:space="preserve">
+    <value>Remove example data</value>
+  </data>
+  <data name="SettingsIntervalMinutes" xml:space="preserve">
+    <value>every {0} minutes</value>
+  </data>
+  <data name="SettingsIntervalHourly" xml:space="preserve">
+    <value>hourly</value>
+  </data>
+  <data name="SettingsIntervalHours" xml:space="preserve">
+    <value>every {0} hours</value>
+  </data>
+  <data name="SettingsNoProfile" xml:space="preserve">
+    <value>No profile</value>
+  </data>
+  <data name="SettingsLocalServer" xml:space="preserve">
+    <value>Stored on this device only (without Nextcloud)</value>
+  </data>
+  <data name="SettingsLastSync" xml:space="preserve">
+    <value>Last sync: {0} {1}</value>
+    <comment>{0} = Zeitpunkt, {1} = Ergebnis</comment>
+  </data>
+  <data name="SettingsFileNameInvalid" xml:space="preserve">
+    <value>Please enter a valid file name, e.g. tankbuch.db.</value>
+  </data>
+  <data name="SettingsChangeLocationTitle" xml:space="preserve">
+    <value>Change storage location?</value>
+  </data>
+  <data name="SettingsChangeLocationMessage" xml:space="preserve">
+    <value>From now on, /{0}/{1} will be synced. Existing local entries will be added there.</value>
+    <comment>{0} = Ordner, {1} = Datei</comment>
+  </data>
+  <data name="SettingsDemoTitle" xml:space="preserve">
+    <value>Example data</value>
+  </data>
+  <data name="SettingsDemoAdded" xml:space="preserve">
+    <value>"{0}" and "{1}" were added with entries from the last two years or so.</value>
+  </data>
+  <data name="SettingsBackupShareTitle" xml:space="preserve">
+    <value>Tankbuch backup</value>
+  </data>
+  <data name="SettingsExportFailed" xml:space="preserve">
+    <value>Export failed</value>
+  </data>
+  <data name="SettingsImportTitle" xml:space="preserve">
+    <value>Import backup?</value>
+  </data>
+  <data name="SettingsImportMessage" xml:space="preserve">
+    <value>The entries from the selected file are merged with the existing ones. For identical entries the newer version wins – nothing is deleted unless it was also deleted in the backup.</value>
+  </data>
+  <data name="SettingsImportChooseFile" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="SettingsImportPickerTitle" xml:space="preserve">
+    <value>Choose Tankbuch file (.db)</value>
+  </data>
+  <data name="SettingsImportShort" xml:space="preserve">
+    <value>Import</value>
+    <comment>Titel der Import-Meldung</comment>
+  </data>
+  <data name="SettingsImportNothingNew" xml:space="preserve">
+    <value>No newer entries found – everything was already there.</value>
+  </data>
+  <data name="SettingsImportDone" xml:space="preserve">
+    <value>{0} records imported.</value>
+  </data>
+  <data name="SettingsImportFailed" xml:space="preserve">
+    <value>Import failed</value>
+  </data>
+  <data name="SettingsImportInvalid" xml:space="preserve">
+    <value>The file is not a valid Tankbuch database.</value>
+  </data>
+  <data name="StatsPeriod" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="StatsFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="StatsTo" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="StatsTapHint" xml:space="preserve">
+    <value>Tap a bar to see its value.</value>
+  </data>
+  <data name="StatsConsumptionHint" xml:space="preserve">
+    <value>Per section from one full entry to the next. Dashed: average for the period.</value>
+  </data>
+  <data name="StatsRecordsHeader" xml:space="preserve">
+    <value>RECORDS</value>
+  </data>
+  <data name="StatsByYearHeader" xml:space="preserve">
+    <value>BY YEAR</value>
+  </data>
+  <data name="StatsYear" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="StatsDistance" xml:space="preserve">
+    <value>Distance</value>
+  </data>
+  <data name="StatsCosts" xml:space="preserve">
+    <value>Costs</value>
+  </data>
+  <data name="StatsAvgConsumption" xml:space="preserve">
+    <value>Avg. consumption</value>
+  </data>
+  <data name="StatsPeriodLast12Months" xml:space="preserve">
+    <value>Last 12 months</value>
+  </data>
+  <data name="StatsPeriodThisYear" xml:space="preserve">
+    <value>This year</value>
+  </data>
+  <data name="StatsPeriodLastYear" xml:space="preserve">
+    <value>Last year</value>
+  </data>
+  <data name="StatsPeriodAll" xml:space="preserve">
+    <value>All time</value>
+  </data>
+  <data name="StatsPeriodCustom" xml:space="preserve">
+    <value>Custom period…</value>
+  </data>
+  <data name="StatsAllVehicles" xml:space="preserve">
+    <value>All vehicles</value>
+  </data>
+  <data name="StatsNoVehicles" xml:space="preserve">
+    <value>No vehicles yet. Add a vehicle first.</value>
+  </data>
+  <data name="StatsNoEntries" xml:space="preserve">
+    <value>There are no entries in the selected period.</value>
+  </data>
+  <data name="StatsCountCharges" xml:space="preserve">
+    <value>Charges</value>
+  </data>
+  <data name="StatsCountRefuels" xml:space="preserve">
+    <value>Refuels</value>
+  </data>
+  <data name="StatsCountMixed" xml:space="preserve">
+    <value>Refuels/charges</value>
+  </data>
+  <data name="StatsAmountCharged" xml:space="preserve">
+    <value>Charged</value>
+  </data>
+  <data name="StatsAmountFueled" xml:space="preserve">
+    <value>Fueled</value>
+  </data>
+  <data name="StatsAmountMixed" xml:space="preserve">
+    <value>Fueled/charged</value>
+  </data>
+  <data name="StatsHeroLabel" xml:space="preserve">
+    <value>Costs · {0}</value>
+    <comment>{0} = Zeitraum</comment>
+  </data>
+  <data name="StatsPerMonth" xml:space="preserve">
+    <value>avg. {0} per month</value>
+  </data>
+  <data name="StatsPendingOne" xml:space="preserve">
+    <value>1 price pending – not included in the costs</value>
+  </data>
+  <data name="StatsPendingMany" xml:space="preserve">
+    <value>{0} prices pending – not included in the costs</value>
+  </data>
+  <data name="StatsDistanceDriven" xml:space="preserve">
+    <value>Distance driven</value>
+  </data>
+  <data name="StatsConsumptionLater" xml:space="preserve">
+    <value>from two full entries</value>
+  </data>
+  <data name="StatsAvgCostPer100" xml:space="preserve">
+    <value>Avg. cost per 100 km</value>
+  </data>
+  <data name="StatsAvgPricePerUnit" xml:space="preserve">
+    <value>Avg. price per {0}</value>
+  </data>
+  <data name="StatsAvgDistanceBetween" xml:space="preserve">
+    <value>Avg. distance between</value>
+  </data>
+  <data name="StatsCostPerKm" xml:space="preserve">
+    <value>Cost per km</value>
+  </data>
+  <data name="StatsCostsPerYear" xml:space="preserve">
+    <value>Costs per year</value>
+  </data>
+  <data name="StatsCostsPerMonth" xml:space="preserve">
+    <value>Costs per month</value>
+  </data>
+  <data name="StatsConsumptionTitle" xml:space="preserve">
+    <value>Consumption ({0}/100 km)</value>
+  </data>
+  <data name="StatsPricePerUnit" xml:space="preserve">
+    <value>Price per {0}</value>
+  </data>
+  <data name="StatsLowestConsumption" xml:space="preserve">
+    <value>Lowest consumption</value>
+  </data>
+  <data name="StatsHighestConsumption" xml:space="preserve">
+    <value>Highest consumption</value>
+  </data>
+  <data name="StatsLowestPrice" xml:space="preserve">
+    <value>Lowest price per {0}</value>
+  </data>
+  <data name="StatsHighestPrice" xml:space="preserve">
+    <value>Highest price per {0}</value>
+  </data>
+  <data name="StatsLongestDistanceRefuel" xml:space="preserve">
+    <value>Longest distance between refuels</value>
+  </data>
+  <data name="StatsLongestDistanceCharge" xml:space="preserve">
+    <value>Longest distance between charges</value>
+  </data>
+  <data name="StatsSingleVehicleHint" xml:space="preserve">
+    <value>Consumption, price history and records are shown per vehicle – choose a vehicle above.</value>
+  </data>
+</root>

@@ -1,0 +1,65 @@
+namespace Tankbuch.App.Services;
+
+/// <summary>Geräteweite Einstellungen (gelten für alle Profile).</summary>
+public sealed class SettingsService
+{
+    private readonly IPreferences _prefs = Preferences.Default;
+
+    public static IReadOnlyList<int> BackgroundIntervals { get; } = [15, 30, 60, 180, 360, 720];
+
+    public event EventHandler? BackgroundSyncSettingsChanged;
+
+    /// <summary>Beim Start der App synchronisieren.</summary>
+    public bool SyncOnStart
+    {
+        get => _prefs.Get(nameof(SyncOnStart), true);
+        set => _prefs.Set(nameof(SyncOnStart), value);
+    }
+
+    /// <summary>Synchronisieren, wenn die App wieder in den Vordergrund kommt.</summary>
+    public bool SyncOnResume
+    {
+        get => _prefs.Get(nameof(SyncOnResume), true);
+        set => _prefs.Set(nameof(SyncOnResume), value);
+    }
+
+    /// <summary>Wenige Sekunden nach dem Speichern eines Eintrags synchronisieren.</summary>
+    public bool SyncAfterChange
+    {
+        get => _prefs.Get(nameof(SyncAfterChange), true);
+        set => _prefs.Set(nameof(SyncAfterChange), value);
+    }
+
+    /// <summary>Periodisch im Hintergrund synchronisieren (auch wenn die App geschlossen ist).</summary>
+    public bool BackgroundSyncEnabled
+    {
+        get => _prefs.Get(nameof(BackgroundSyncEnabled), false);
+        set
+        {
+            _prefs.Set(nameof(BackgroundSyncEnabled), value);
+            BackgroundSyncSettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Intervall in Minuten. Android erlaubt minimal 15 Minuten.</summary>
+    public int BackgroundIntervalMinutes
+    {
+        get => Math.Max(15, _prefs.Get(nameof(BackgroundIntervalMinutes), 60));
+        set
+        {
+            _prefs.Set(nameof(BackgroundIntervalMinutes), Math.Max(15, value));
+            BackgroundSyncSettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Automatische Synchronisation nur im WLAN (manuell geht immer).</summary>
+    public bool WifiOnly
+    {
+        get => _prefs.Get(nameof(WifiOnly), false);
+        set
+        {
+            _prefs.Set(nameof(WifiOnly), value);
+            BackgroundSyncSettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+}

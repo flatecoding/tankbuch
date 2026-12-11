@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sprachen, die die App mitbringt. Ab Android 13 lässt sich die App-Sprache damit unter
+     Einstellungen → Apps → Tankbuch → Sprache unabhängig von der Systemsprache wählen.
+     Bei einer neuen Übersetzung (AppResources.<sprache>.resx) hier ergänzen.
+     Für Sprachen ohne Übersetzung zeigt die App Englisch. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+  <locale android:name="de" />
+  <locale android:name="en" />
+</locale-config>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="{x:Static res:AppResources.Settings}">
+    <ScrollView>
+        <VerticalStackLayout Padding="4,0,4,24">
+
+            <Label Text="{x:Static res:AppResources.SettingsProfileHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding ProfileName}" Style="{StaticResource Title}" />
+                    <Label Text="{Binding ProfileServer}" Style="{StaticResource Muted}" />
+                    <Button Text="{x:Static res:AppResources.SettingsManageProfiles}" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ManageProfilesCommand}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Lokales Profil: keine Nextcloud, Datenbank nur auf dem Gerät -->
+            <Label Text="{x:Static res:AppResources.SettingsStorageHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0"
+                   IsVisible="{Binding IsLocalProfile}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsLocalProfile}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{x:Static res:AppResources.SettingsLocalHint}"
+                           Style="{StaticResource Muted}" />
+                    <Label Text="{Binding LocalDatabasePath}" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                    <Button Text="{x:Static res:AppResources.SettingsConnectNextcloud}" Command="{Binding ConnectNextcloudCommand}" Margin="0,8,0,0" />
+                    <Label Text="{x:Static res:AppResources.SettingsConnectHint}"
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{x:Static res:AppResources.SettingsRemoteHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0"
+                   IsVisible="{Binding IsNextcloudProfile}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsNextcloudProfile}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{x:Static res:AppResources.SettingsFolder}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding RemoteFolder}" Placeholder="Tankbuch" IsSpellCheckEnabled="False" />
+                    <Label Text="{x:Static res:AppResources.SettingsFileName}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding RemoteFileName}" Placeholder="tankbuch.db" IsSpellCheckEnabled="False" />
+                    <Label Text="{x:Static res:AppResources.SettingsShareHint}"
+                           Style="{StaticResource Muted}" Margin="0,6,0,0" />
+                    <Button Text="{x:Static res:AppResources.SettingsApplyLocation}" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding SaveRemotePathCommand}" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{x:Static res:AppResources.SettingsSyncHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0"
+                   IsVisible="{Binding IsNextcloudProfile}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsNextcloudProfile}">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{x:Static res:AppResources.SettingsSyncOnStart}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding SyncOnStart}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{x:Static res:AppResources.SettingsSyncOnResume}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding SyncOnResume}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{x:Static res:AppResources.SettingsSyncAfterSave}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding SyncAfterChange}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding BackgroundSupported}">
+                        <Label Text="{x:Static res:AppResources.SettingsSyncBackground}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding BackgroundSyncEnabled}" />
+                    </Grid>
+                    <Picker Title="{x:Static res:AppResources.SettingsInterval}"
+                            ItemsSource="{Binding Intervals}"
+                            SelectedItem="{Binding SelectedInterval}"
+                            IsVisible="{Binding BackgroundSyncEnabled}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{x:Static res:AppResources.SettingsWifiOnly}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding WifiOnly}" />
+                    </Grid>
+
+                    <Label Text="{Binding LastSyncText}" Style="{StaticResource Muted}" Margin="0,8,0,0" />
+                    <ActivityIndicator IsRunning="{Binding IsSyncing}" IsVisible="{Binding IsSyncing}" />
+                    <Button Text="{x:Static res:AppResources.SettingsSyncNow}" Command="{Binding SyncNowCommand}"
+                            IsEnabled="{Binding IsSyncing, Converter={StaticResource InvertedBool}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{x:Static res:AppResources.SettingsBackupHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static res:AppResources.SettingsBackupHint}"
+                           Style="{StaticResource Muted}" />
+                    <ActivityIndicator IsRunning="{Binding IsBackupBusy}" IsVisible="{Binding IsBackupBusy}" />
+                    <Button Text="{x:Static res:AppResources.SettingsExport}" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ExportDatabaseCommand}"
+                            IsEnabled="{Binding IsBackupBusy, Converter={StaticResource InvertedBool}}" />
+                    <Button Text="{x:Static res:AppResources.SettingsImport}" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding ImportDatabaseCommand}"
+                            IsEnabled="{Binding IsBackupBusy, Converter={StaticResource InvertedBool}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Nur im Debug-Build und bei lokalen Profilen sichtbar -->
+            <Label Text="{x:Static res:AppResources.SettingsDevHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0"
+                   IsVisible="{Binding ShowDeveloperTools}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowDeveloperTools}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static res:AppResources.SettingsDemoHint}"
+                           Style="{StaticResource Muted}" />
+                    <Button Text="{x:Static res:AppResources.SettingsDemoAdd}" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding AddDemoDataCommand}" />
+                    <Button Text="{x:Static res:AppResources.SettingsDemoRemove}" Style="{StaticResource DangerButton}"
+                            Command="{Binding RemoveDemoDataCommand}" IsVisible="{Binding HasDemoData}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

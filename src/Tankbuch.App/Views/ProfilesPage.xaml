@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.ProfilesPage"
+             x:DataType="vm:ProfilesViewModel"
+             Title="{x:Static res:AppResources.Profiles}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static res:AppResources.ProfilesAdd}" IconImageSource="toolbar_add.png" Command="{Binding AddCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <CollectionView ItemsSource="{Binding Items}">
+        <CollectionView.Header>
+            <Label Text="{x:Static res:AppResources.ProfilesHint}"
+                   Style="{StaticResource Muted}" Margin="16,12,16,4" />
+        </CollectionView.Header>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProfileItem">
+                <Border Style="{StaticResource Card}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnProfileTapped" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                        <Label Text="{Binding Title}" Style="{StaticResource Title}" />
+                        <Label Grid.Column="1" Text="{Binding ActiveText}" Style="{StaticResource Badge}" VerticalOptions="Center" />
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Subtitle}" Style="{StaticResource Muted}" />
+                        <Button Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding RemoveText}"
+                                Style="{StaticResource DangerButton}" Margin="0,8,0,0"
+                                Clicked="OnRemoveClicked" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

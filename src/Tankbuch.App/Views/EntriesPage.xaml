@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.EntriesPage"
+             x:DataType="vm:EntriesViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static res:AppResources.Vehicle}" Command="{Binding EditVehicleCommand}" Order="Secondary" />
+        <ToolbarItem Text="{x:Static res:AppResources.Statistics}" Command="{Binding OpenStatisticsCommand}" Order="Secondary" />
+        <ToolbarItem Text="{x:Static res:AppResources.EntriesAdd}" IconImageSource="toolbar_add.png" Command="{Binding AddEntryCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Zusammenfassung -->
+        <Border Style="{StaticResource Card}" Margin="12,10,12,4">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <Label Text="{Binding SummaryLine1}" FontAttributes="Bold" Grid.ColumnSpan="2" />
+                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding SummaryLine2}" Style="{StaticResource Muted}"
+                       IsVisible="{Binding SummaryLine2, Converter={StaticResource NotEmpty}}" />
+                <HorizontalStackLayout Grid.Row="2" Spacing="8" Margin="0,6,0,0">
+                    <Switch IsToggled="{Binding ShowOnlyPending}" VerticalOptions="Center" />
+                    <Label Text="{x:Static res:AppResources.EntriesOnlyPending}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding PendingText}" Style="{StaticResource Badge}" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Entries}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="32" Spacing="12">
+                        <Label Text="{x:Static res:AppResources.EntriesEmptyTitle}" Style="{StaticResource Title}" HorizontalTextAlignment="Center" />
+                        <Label Text="{x:Static res:AppResources.EntriesEmptyHint}"
+                               Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EntryRow">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnEntryTapped" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
+                                <Label Text="{Binding DateText}" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding OdometerText}" FontAttributes="Bold" HorizontalTextAlignment="End" />
+
+                                <Label Grid.Row="1" Text="{Binding AmountText}" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding TotalText}" HorizontalTextAlignment="End" />
+
+                                <Label Grid.Row="2" Text="{Binding DistanceText}" Style="{StaticResource Muted}" />
+                                <Label Grid.Row="2" Grid.Column="1" Text="{Binding PriceText}" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+
+                                <HorizontalStackLayout Grid.Row="3" Grid.ColumnSpan="2" Spacing="10">
+                                    <Label Text="{Binding ConsumptionText}" FontSize="13"
+                                           IsVisible="{Binding ConsumptionText, Converter={StaticResource NotEmpty}}" />
+                                    <Label Text="{x:Static res:AppResources.EntryPartial}" Style="{StaticResource Muted}" IsVisible="{Binding IsPartial}" />
+                                    <Label Text="{x:Static res:AppResources.EntryPendingBadge}" Style="{StaticResource Badge}" IsVisible="{Binding IsPending}" />
+                                    <Label Text="{Binding NotesText}" Style="{StaticResource Muted}" LineBreakMode="TailTruncation"
+                                           IsVisible="{Binding NotesText, Converter={StaticResource NotEmpty}}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

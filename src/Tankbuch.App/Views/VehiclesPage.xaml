@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.VehiclesPage"
+             x:DataType="vm:VehiclesViewModel"
+             Title="{x:Static res:AppResources.Vehicles}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static res:AppResources.VehiclesAdd}" IconImageSource="toolbar_add.png" Command="{Binding AddVehicleCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*">
+        <Label Text="{Binding SyncStatus}"
+               Style="{StaticResource Muted}"
+               Margin="16,8,16,0"
+               LineBreakMode="TailTruncation" />
+
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Vehicles}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="32" Spacing="12" VerticalOptions="Center">
+                        <Label Text="{x:Static res:AppResources.VehiclesEmptyTitle}" Style="{StaticResource Title}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding EmptyHint}"
+                               Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                        <Button Text="{x:Static res:AppResources.VehiclesAddButton}" Command="{Binding AddVehicleCommand}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VehicleCard">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnVehicleTapped" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Label Text="{Binding Icon}" FontSize="30" VerticalOptions="Center" />
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{Binding Title}" Style="{StaticResource Title}" />
+                                    <Label Text="{Binding Subtitle}" Style="{StaticResource Muted}" />
+                                    <Label Text="{Binding ConsumptionText}" />
+                                    <Label Text="{Binding LastEntryText}" Style="{StaticResource Muted}" />
+                                    <Label Text="{Binding PendingText}" Style="{StaticResource Badge}" IsVisible="{Binding HasPending}" />
+                                </VerticalStackLayout>
+
+                                <Button Grid.Column="2"
+                                        Text="+"
+                                        FontSize="24"
+                                        Padding="0"
+                                        WidthRequest="52"
+                                        HeightRequest="52"
+                                        CornerRadius="26"
+                                        VerticalOptions="Center"
+                                        Clicked="OnAddEntryClicked" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

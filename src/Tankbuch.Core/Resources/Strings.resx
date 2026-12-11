@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EnergyDiesel" xml:space="preserve">
+    <value>Diesel</value>
+  </data>
+  <data name="EnergyPetrol" xml:space="preserve">
+    <value>Petrol</value>
+  </data>
+  <data name="EnergyElectric" xml:space="preserve">
+    <value>Electric</value>
+  </data>
+  <data name="EnergyLpg" xml:space="preserve">
+    <value>LPG</value>
+  </data>
+  <data name="LocalProfileDefaultName" xml:space="preserve">
+    <value>This device</value>
+    <comment>Standardname für ein lokales Profil</comment>
+  </data>
+  <data name="ServerUrlEmpty" xml:space="preserve">
+    <value>Please enter the address of your Nextcloud.</value>
+  </data>
+  <data name="ServerUrlInvalid" xml:space="preserve">
+    <value>Invalid address: {0}</value>
+    <comment>{0} = eingegebene Adresse</comment>
+  </data>
+  <data name="LoginServerUnexpected" xml:space="preserve">
+    <value>The Nextcloud at {0} did not respond as expected (HTTP {1}). Please check the address.</value>
+    <comment>{0} = Server, {1} = HTTP-Status</comment>
+  </data>
+  <data name="LoginFailedHttp" xml:space="preserve">
+    <value>Login failed (HTTP {0}).</value>
+  </data>
+  <data name="LoginTimeout" xml:space="preserve">
+    <value>The login was not completed within 20 minutes.</value>
+  </data>
+  <data name="UserDataReadFailed" xml:space="preserve">
+    <value>Could not read user data (HTTP {0}).</value>
+  </data>
+  <data name="DavActionDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="DavActionUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="DavActionCreateFolder" xml:space="preserve">
+    <value>Create folder "{0}"</value>
+  </data>
+  <data name="DavActionFailed" xml:space="preserve">
+    <value>{0} failed: {1}</value>
+    <comment>{0} = Aktion, {1} = Grund</comment>
+  </data>
+  <data name="DavUnauthorized" xml:space="preserve">
+    <value>Login expired or app password revoked. Please sign in to the profile again.</value>
+  </data>
+  <data name="DavForbidden" xml:space="preserve">
+    <value>No permission for the folder on the Nextcloud.</value>
+  </data>
+  <data name="DavInsufficientStorage" xml:space="preserve">
+    <value>No storage space left on the Nextcloud.</value>
+  </data>
+  <data name="SyncUpToDate" xml:space="preserve">
+    <value>Everything up to date</value>
+  </data>
+  <data name="SyncPulledPushed" xml:space="preserve">
+    <value>{0} received, {1} sent</value>
+  </data>
+  <data name="SyncConflict" xml:space="preserve">
+    <value>The file is currently being changed by another device. Please try again later.</value>
+  </data>
+  <data name="DemoDieselName" xml:space="preserve">
+    <value>Example diesel</value>
+  </data>
+  <data name="DemoElectricName" xml:space="preserve">
+    <value>Example electric</value>
+  </data>
+  <data name="DemoNoteHoliday" xml:space="preserve">
+    <value>Holiday trip</value>
+  </data>
+  <data name="DemoNoteToppedUp" xml:space="preserve">
+    <value>Topped up only</value>
+  </data>
+  <data name="DemoNoteFastCharger" xml:space="preserve">
+    <value>Fast charger</value>
+  </data>
+  <data name="DemoNoteTopUpCharge" xml:space="preserve">
+    <value>Quick top-up</value>
+  </data>
+  <data name="DemoNoteWallbox" xml:space="preserve">
+    <value>Wallbox</value>
+  </data>
+</root>

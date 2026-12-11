@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.EntryEditPage"
+             x:DataType="vm:EntryEditViewModel"
+             Title="{Binding Title}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{x:Static res:AppResources.Save}" Command="{Binding SaveCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="2">
+            <Label Text="{x:Static res:AppResources.EntryDate}" Style="{StaticResource FieldLabel}" />
+            <DatePicker Date="{Binding Date}" Format="d" />
+
+            <Label Text="{x:Static res:AppResources.EntryOdometer}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding OdometerText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryOdometerPlaceholder}" />
+            <Label Text="{Binding DistanceHint}" Style="{StaticResource Muted}" />
+
+            <Label Text="{Binding AmountLabel}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding AmountText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryAmountPlaceholder}" />
+
+            <Label Text="{Binding PriceLabel}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding PricePerUnitText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryPricePlaceholder}" />
+
+            <Label Text="{Binding TotalPriceLabel}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding TotalPriceText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryTotalPricePlaceholder}" />
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                <Label Text="{Binding FullLabel}" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding IsFull}" />
+            </Grid>
+
+            <Label Text="{x:Static res:AppResources.EntryNote}" Style="{StaticResource FieldLabel}" />
+            <Editor Text="{Binding Notes}" AutoSize="TextChanges" Placeholder="{x:Static res:AppResources.EntryNotePlaceholder}" />
+
+            <Button Text="{x:Static res:AppResources.Save}" Command="{Binding SaveCommand}" Margin="0,24,0,0" />
+            <Button Text="{x:Static res:AppResources.EntryDelete}"
+                    Style="{StaticResource DangerButton}"
+                    Command="{Binding DeleteCommand}"
+                    IsVisible="{Binding IsExisting}"
+                    Margin="0,8,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

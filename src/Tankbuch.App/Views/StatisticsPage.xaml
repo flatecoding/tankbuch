@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             xmlns:charts="clr-namespace:Tankbuch.App.Charts"
+             x:Class="Tankbuch.App.Views.StatisticsPage"
+             x:DataType="vm:StatisticsViewModel"
+             Title="{x:Static res:AppResources.Statistics}">
+    <ScrollView>
+        <VerticalStackLayout Padding="0,4,0,24">
+
+            <!-- Filter: gilt für alles darunter -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,4,16,0" IsVisible="{Binding HasVehicles}">
+                <Picker Title="{x:Static res:AppResources.Vehicle}"
+                        ItemsSource="{Binding VehicleOptions}"
+                        SelectedItem="{Binding SelectedVehicle}" />
+                <Picker Grid.Column="1"
+                        Title="{x:Static res:AppResources.StatsPeriod}"
+                        ItemsSource="{Binding Periods}"
+                        SelectedItem="{Binding SelectedPeriod}" />
+            </Grid>
+
+            <!-- Eigener Zeitraum: Von/Bis öffnen jeweils einen Kalender -->
+            <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8" Padding="16,0,16,0" IsVisible="{Binding IsCustomPeriod}">
+                <Label Text="{x:Static res:AppResources.StatsFrom}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                <DatePicker Grid.Column="1" Date="{Binding CustomFrom}" Format="d" />
+                <Label Grid.Column="2" Text="{x:Static res:AppResources.StatsTo}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                <DatePicker Grid.Column="3" Date="{Binding CustomTo}" Format="d" />
+            </Grid>
+
+            <Label Text="{Binding EmptyText}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center"
+                   Margin="32,48" IsVisible="{Binding EmptyText, Converter={StaticResource NotEmpty}}" />
+
+            <VerticalStackLayout IsVisible="{Binding HasData}">
+
+                <!-- Kosten im Zeitraum (die eine große Zahl der Seite) -->
+                <Border Style="{StaticResource Card}" Margin="12,8,12,6">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding HeroLabel}" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding HeroValue}" FontSize="40" FontAttributes="Bold" />
+                        <Label Text="{Binding HeroCaption}" Style="{StaticResource Muted}"
+                               IsVisible="{Binding HeroCaption, Converter={StaticResource NotEmpty}}" />
+                        <Label Text="{Binding PendingNote}" Style="{StaticResource Badge}" Margin="0,4,0,0"
+                               IsVisible="{Binding PendingNote, Converter={StaticResource NotEmpty}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Kennzahlen als Kacheln, zwei pro Zeile -->
+                <FlexLayout BindableLayout.ItemsSource="{Binding Tiles}" Wrap="Wrap" Direction="Row" Padding="6,0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatTile">
+                            <Border Style="{StaticResource Card}" FlexLayout.Basis="50%" Margin="6">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Label}" Style="{StaticResource Muted}" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Value}" FontSize="18" FontAttributes="Bold" />
+                                    <Label Text="{Binding Caption}" Style="{StaticResource Muted}" FontSize="11"
+                                           IsVisible="{Binding HasCaption}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- Kosten pro Monat / Jahr -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasCosts}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding CostChartTitle}" Style="{StaticResource Title}" FontSize="16" />
+                        <charts:ColumnChartView Points="{Binding CostPoints}" HeightRequest="210" />
+                        <Label Text="{x:Static res:AppResources.StatsTapHint}" Style="{StaticResource Muted}" FontSize="11" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Verbrauch über die Zeit -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowConsumption}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding ConsumptionChartTitle}" Style="{StaticResource Title}" FontSize="16" />
+                        <charts:LineChartView Points="{Binding ConsumptionPoints}"
+                                              ReferenceValue="{Binding ConsumptionAverage}"
+                                              ReferenceText="{Binding ConsumptionAverageText}"
+                                              HeightRequest="200" />
+                        <Label Text="{x:Static res:AppResources.StatsConsumptionHint}"
+                               Style="{StaticResource Muted}" FontSize="11" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Preisverlauf -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowPrice}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding PriceChartTitle}" Style="{StaticResource Title}" FontSize="16" />
+                        <charts:LineChartView Points="{Binding PricePoints}" HeightRequest="200" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding SingleVehicleHint}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center"
+                       Margin="24,8" IsVisible="{Binding SingleVehicleHint, Converter={StaticResource NotEmpty}}" />
+
+                <!-- Bestwerte -->
+                <Label Text="{x:Static res:AppResources.StatsRecordsHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" IsVisible="{Binding ShowRecords}" />
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowRecords}">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Records}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecordRow">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                    <Label Text="{Binding Label}" />
+                                    <Label Grid.Column="1" Text="{Binding Value}" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                    <Label Grid.Row="1" Text="{Binding DateText}" Style="{StaticResource Muted}" FontSize="12" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Jahresübersicht als Tabelle -->
+                <Label Text="{x:Static res:AppResources.StatsByYearHeader}" Style="{StaticResource SectionHeader}" Margin="16,16,0,0" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="0.7*,*,*,1.2*" ColumnSpacing="6">
+                            <Label Text="{x:Static res:AppResources.StatsYear}" Style="{StaticResource Muted}" />
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.StatsDistance}" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="2" Text="{x:Static res:AppResources.StatsCosts}" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="3" Text="{x:Static res:AppResources.StatsAvgConsumption}" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Years}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:YearRow">
+                                    <Grid ColumnDefinitions="0.7*,*,*,1.2*" ColumnSpacing="6">
+                                        <Label Text="{Binding Year}" FontAttributes="Bold" FontSize="14" />
+                                        <Label Grid.Column="1" Text="{Binding Distance}" FontSize="14" HorizontalTextAlignment="End" />
+                                        <Label Grid.Column="2" Text="{Binding Cost}" FontSize="14" HorizontalTextAlignment="End" />
+                                        <Label Grid.Column="3" Text="{Binding Consumption}" FontSize="14" HorizontalTextAlignment="End" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

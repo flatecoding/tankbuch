@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+             xmlns:vm="clr-namespace:Tankbuch.App.ViewModels"
+             x:Class="Tankbuch.App.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,48,24,24" Spacing="16">
+            <Label Text="⛽⚡" FontSize="48" HorizontalOptions="Center" />
+            <Label Text="Tankbuch" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Label Text="{Binding IntroText}"
+                   Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static res:AppResources.LoginServerAddress}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding ServerUrl}"
+                           Placeholder="{x:Static res:AppResources.LoginServerPlaceholder}"
+                           Keyboard="Url"
+                           IsSpellCheckEnabled="False"
+                           IsTextPredictionEnabled="False"
+                           ReturnCommand="{Binding LoginCommand}"
+                           IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+
+                    <Button Text="{x:Static res:AppResources.LoginButton}"
+                            Command="{Binding LoginCommand}"
+                            Margin="0,8,0,0" />
+
+                    <Label Text="{x:Static res:AppResources.LoginBrowserHint}"
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Lokaler Modus: kein Server nötig, z. B. zum Testen oder wenn man die App alleine nutzt -->
+            <Border Style="{StaticResource Card}"
+                    IsVisible="{Binding IsConnectMode, Converter={StaticResource InvertedBool}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static res:AppResources.LoginWithoutNextcloud}" Style="{StaticResource FieldLabel}" />
+                    <Label Text="{x:Static res:AppResources.LoginLocalHint}"
+                           Style="{StaticResource Muted}" />
+                    <Button Text="{x:Static res:AppResources.LoginUseLocally}"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding UseLocallyCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsBusy}">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" />
+                <Label Text="{Binding StatusText}" HorizontalTextAlignment="Center" />
+                <Button Text="{x:Static res:AppResources.Cancel}" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+            </VerticalStackLayout>
+
+            <Label Text="{Binding StatusText}"
+                   Style="{StaticResource Muted}"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding IsBusy, Converter={StaticResource InvertedBool}}" />
+
+            <Button Text="{x:Static res:AppResources.Back}"
+                    Style="{StaticResource SecondaryButton}"
+                    Command="{Binding BackCommand}"
+                    IsVisible="{Binding CanGoBack}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

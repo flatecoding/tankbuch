@@ -1,0 +1,47 @@
+using SQLite;
+
+namespace Tankbuch.Core.Models;
+
+/// <summary>Ein Tank- bzw. Ladevorgang – eine Zeile aus dem bisherigen Papierheft.</summary>
+[Table("entries")]
+public class FuelEntry : ISyncEntity
+{
+    [PrimaryKey]
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    [Indexed]
+    public string VehicleId { get; set; } = string.Empty;
+
+    /// <summary>Datum des Tankens/Ladens (nur das Datum ist relevant).</summary>
+    public DateTime Date { get; set; } = DateTime.Today;
+
+    /// <summary>Kilometerstand gesamt.</summary>
+    public int OdometerKm { get; set; }
+
+    /// <summary>Getankte Liter bzw. geladene kWh.</summary>
+    public double Amount { get; set; }
+
+    /// <summary>
+    /// Preis pro Liter bzw. pro kWh. <c>null</c> = Abrechnung steht noch aus
+    /// (typisch beim Laden: Rechnung kommt später und wird nachgetragen).
+    /// </summary>
+    public double? PricePerUnit { get; set; }
+
+    /// <summary>
+    /// Vollgetankt / vollgeladen. Nur zwischen zwei "vollen" Einträgen lässt sich der Verbrauch
+    /// exakt berechnen; Teilbetankungen werden dem nächsten vollen Eintrag zugerechnet.
+    /// </summary>
+    public bool IsFull { get; set; } = true;
+
+    public string? Notes { get; set; }
+
+    public long UpdatedAtUnixMs { get; set; }
+
+    public bool IsDeleted { get; set; }
+
+    [Ignore]
+    public bool IsPricePending => PricePerUnit is null;
+
+    [Ignore]
+    public double? TotalPrice => PricePerUnit is { } price ? Math.Round(Amount * price, 2) : null;
+}

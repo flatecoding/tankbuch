@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:res="clr-namespace:Tankbuch.App.Resources.Strings"
+       xmlns:views="clr-namespace:Tankbuch.App.Views"
+       x:Class="Tankbuch.App.AppShell"
+       Shell.FlyoutBehavior="Disabled"
+       Title="Tankbuch">
+
+    <!-- Anmeldung (ohne Tab-Leiste) -->
+    <ShellItem x:Name="LoginItem" Route="login">
+        <ShellContent Title="{x:Static res:AppResources.SignIn}"
+                      ContentTemplate="{DataTemplate views:LoginPage}" />
+    </ShellItem>
+
+    <TabBar x:Name="MainTabs" Route="main">
+        <ShellContent Route="vehicles"
+                      Title="{x:Static res:AppResources.Vehicles}"
+                      Icon="{FontImageSource Glyph='⛽', Size=22, Color=#1565C0}"
+                      ContentTemplate="{DataTemplate views:VehiclesPage}" />
+        <ShellContent Route="statistics"
+                      Title="{x:Static res:AppResources.Statistics}"
+                      Icon="tab_statistics.png"
+                      ContentTemplate="{DataTemplate views:StatisticsPage}" />
+        <ShellContent Route="settings"
+                      Title="{x:Static res:AppResources.Settings}"
+                      Icon="{FontImageSource Glyph='⚙', Size=22, Color=#1565C0}"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+</Shell>

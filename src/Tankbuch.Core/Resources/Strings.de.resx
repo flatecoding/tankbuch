@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="EnergyDiesel" xml:space="preserve">
+    <value>Diesel</value>
+  </data>
+  <data name="EnergyPetrol" xml:space="preserve">
+    <value>Benzin</value>
+  </data>
+  <data name="EnergyElectric" xml:space="preserve">
+    <value>Elektro</value>
+  </data>
+  <data name="EnergyLpg" xml:space="preserve">
+    <value>Autogas (LPG)</value>
+  </data>
+  <data name="LocalProfileDefaultName" xml:space="preserve">
+    <value>Dieses Gerät</value>
+  </data>
+  <data name="ServerUrlEmpty" xml:space="preserve">
+    <value>Bitte die Adresse der Nextcloud angeben.</value>
+  </data>
+  <data name="ServerUrlInvalid" xml:space="preserve">
+    <value>Ungültige Adresse: {0}</value>
+  </data>
+  <data name="LoginServerUnexpected" xml:space="preserve">
+    <value>Nextcloud unter {0} antwortet nicht wie erwartet (HTTP {1}). Adresse prüfen.</value>
+  </data>
+  <data name="LoginFailedHttp" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen (HTTP {0}).</value>
+  </data>
+  <data name="LoginTimeout" xml:space="preserve">
+    <value>Die Anmeldung wurde nicht innerhalb von 20 Minuten abgeschlossen.</value>
+  </data>
+  <data name="UserDataReadFailed" xml:space="preserve">
+    <value>Benutzerdaten konnten nicht gelesen werden (HTTP {0}).</value>
+  </data>
+  <data name="DavActionDownload" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="DavActionUpload" xml:space="preserve">
+    <value>Hochladen</value>
+  </data>
+  <data name="DavActionCreateFolder" xml:space="preserve">
+    <value>Ordner "{0}" anlegen</value>
+  </data>
+  <data name="DavActionFailed" xml:space="preserve">
+    <value>{0} fehlgeschlagen: {1}</value>
+  </data>
+  <data name="DavUnauthorized" xml:space="preserve">
+    <value>Anmeldung abgelaufen oder App-Passwort widerrufen. Bitte Profil neu anmelden.</value>
+  </data>
+  <data name="DavForbidden" xml:space="preserve">
+    <value>Keine Berechtigung für den Ordner auf der Nextcloud.</value>
+  </data>
+  <data name="DavInsufficientStorage" xml:space="preserve">
+    <value>Kein Speicherplatz mehr auf der Nextcloud.</value>
+  </data>
+  <data name="SyncUpToDate" xml:space="preserve">
+    <value>Alles aktuell</value>
+  </data>
+  <data name="SyncPulledPushed" xml:space="preserve">
+    <value>{0} empfangen, {1} gesendet</value>
+  </data>
+  <data name="SyncConflict" xml:space="preserve">
+    <value>Die Datei wird gerade von einem anderen Gerät geändert. Bitte später erneut versuchen.</value>
+  </data>
+  <data name="DemoDieselName" xml:space="preserve">
+    <value>Beispiel Diesel</value>
+  </data>
+  <data name="DemoElectricName" xml:space="preserve">
+    <value>Beispiel Elektro</value>
+  </data>
+  <data name="DemoNoteHoliday" xml:space="preserve">
+    <value>Urlaubsfahrt</value>
+  </data>
+  <data name="DemoNoteToppedUp" xml:space="preserve">
+    <value>Nur aufgefüllt</value>
+  </data>
+  <data name="DemoNoteFastCharger" xml:space="preserve">
+    <value>Schnelllader</value>
+  </data>
+  <data name="DemoNoteTopUpCharge" xml:space="preserve">
+    <value>Zwischendurch geladen</value>
+  </data>
+  <data name="DemoNoteWallbox" xml:space="preserve">
+    <value>Wallbox</value>
+  </data>
+</root>
