@@ -1,8 +1,8 @@
 # Tankbuch
 
 Android app (.NET MAUI, C#) that replaces the paper fuel log. Multiple vehicles (diesel, petrol, electric, LPG),
-data stored as an SQLite file in your own Nextcloud, sign-in via Nextcloud Login Flow v2 (password or passkey) –
-or used on the device only, without any server.
+data stored as an SQLite file in your own Nextcloud (Login Flow v2, password or passkey), in Google Drive, OneDrive
+or Dropbox – or used on the device only, without any server.
 
 ## Project structure
 
@@ -13,16 +13,17 @@ src/Tankbuch.Core/          Platform-independent logic (net10.0) – most of the
   Data/                     TankbuchDatabase (sqlite-net), DatabaseSchema, demo data
   Statistics/               Distance since last refuel/charge, consumption, costs, reports per period
   Nextcloud/                LoginFlowV2Client, OcsClient, WebDavClient
+  Storage/                  IRemoteFileStore, Google Drive / OneDrive / Dropbox clients, OAuth with PKCE
   Sync/                     SyncEngine, DatabaseMerger
   Profiles/                 Profile (user profile, without password)
   Resources/                Strings.resx (+ .de.resx): texts of the core library, e.g. error messages
 src/Tankbuch.App/           MAUI app (net10.0-android)
-  Services/                 Profiles, settings, database per profile, SyncCoordinator
+  Services/                 Profiles, settings, database per profile, SyncCoordinator, CloudStorageService
   Resources/Strings/        AppResources.resx (+ .de.resx): all UI texts
   Charts/                   Column and line charts drawn with MAUI Graphics (no third-party library)
   ViewModels/ Views/        MVVM with CommunityToolkit.Mvvm
-  Platforms/Android/        MainActivity, WorkManager background sync, per-app language config
-tests/Tankbuch.Core.Tests/  xUnit tests for statistics, merging, URL normalisation, translations
+  Platforms/Android/        MainActivity, OAuth callback, WorkManager background sync, per-app language config
+tests/Tankbuch.Core.Tests/  xUnit tests for statistics, merging, sync, cloud clients, URL normalisation, translations
 ```
 
 ## Building (Linux + Rider)
@@ -44,7 +45,7 @@ Visual Studio on Windows works as well (workload *.NET Multi-platform App UI dev
 | Consumption | l or kWh/100 km between two "full" entries; partial fills are included |
 | Late charging bills | leave the price empty → "Price pending", filter "Only pending prices", fill in later |
 | Edit/delete | every entry at any time; deletions are synced as tombstones |
-| Profiles | multiple Nextcloud accounts, app password in the Android Keystore (SecureStorage) – or local without Nextcloud |
+| Profiles | multiple accounts (Nextcloud, Google Drive, OneDrive, Dropbox), credentials in the Android Keystore (SecureStorage) – or local without network storage |
 | Statistics | own tab: costs in the period, key figures (distance, avg. consumption, avg. cost/100 km, avg. price …), costs per month/year, consumption and price history, records, yearly overview; filter by vehicle and period (including a custom from–to range via calendar) |
 | Backup | export the database (share menu) and import it (merged with the existing data) |
 | Sync | on start, when returning to the app, after saving, in the background (15 min – 12 h), optionally Wi-Fi only |
@@ -68,8 +69,9 @@ who uses the fuel log on their own.
 - **Backup:** *Settings → Export backup* creates a copy of the database (`VACUUM INTO`) and opens the share menu
   (Drive, email, Files …). *Import backup* merges such a file record by record with the existing data, e.g. when
   moving to a new phone. Both also work for Nextcloud profiles.
-- **Connect to Nextcloud later:** *Settings → Connect to Nextcloud* starts the login flow. The profile keeps its
-  local data and uploads it to the file in Nextcloud on the first sync (or merges it with an existing file).
+- **Connect network storage later:** *Settings → Connect network storage* opens the sign-in page (Nextcloud,
+  Google Drive, OneDrive or Dropbox). The profile keeps its local data and uploads it to the file on the first sync
+  (or merges it with an existing file).
 - **Caution:** uninstalling the app or deleting the profile removes local data unless you have a backup.
 
 ### Example data for testing
@@ -84,16 +86,68 @@ example data ends up in Nextcloud.
 
 Every device works with a local SQLite database (works offline). During a sync:
 
-1. `GET` the file via WebDAV (`/remote.php/dav/files/<user>/Tankbuch/tankbuch.db`) including its ETag
+1. Download the file including a version marker (with Nextcloud via WebDAV:
+   `/remote.php/dav/files/<user>/Tankbuch/tankbuch.db` and its ETag)
 2. Merge record by record: every record has a GUID and a modification timestamp; the newer one wins
-3. `PUT` with `If-Match: <ETag>` – if another phone uploaded in the meantime (HTTP 412), merge again
+3. Upload only if the file is still at that version – if another phone uploaded in the meantime, merge again
+
+| Storage | Version marker | Conditional upload |
+|---|---|---|
+| Nextcloud | ETag | `PUT` with `If-Match` (HTTP 412 on conflict) |
+| OneDrive | eTag | `PUT …:/content` with `If-Match` or `conflictBehavior=fail` |
+| Dropbox | rev | `files/upload` with mode `update` + rev or `add` |
+| Google Drive | version | Drive v3 has no conditional upload: the version is compared right before uploading (a tiny window remains) |
 
 This way no entries are lost when two phones record something offline at the same time.
 Overwriting the whole SQLite file instead would always let the last upload win.
 
-**Shared fuel log:** share the `Tankbuch` folder in Nextcloud with your partner's account. Each person signs in with
-their own account and enters in the settings the path under which the shared folder appears for them.
+**Shared fuel log:** share the `Tankbuch` folder in Nextcloud or Dropbox with your partner's account. Each person
+signs in with their own account and enters in the settings the path under which the shared folder appears for them.
+With Google Drive and OneDrive all devices must use the same account: the app only accesses files it created itself
+(Google scope `drive.file`) or the own OneDrive (`Files.ReadWrite`), not folders shared by others.
 Note: conflicts are resolved using the device clocks – automatic time should be enabled.
+
+## Google Drive, OneDrive and Dropbox
+
+Sign-in runs in the browser (Custom Tab) with OAuth 2.0 *Authorization Code + PKCE* – the app never sees the password
+and needs no client secret. The refresh token is stored in the Android Keystore (SecureStorage); removing a profile
+revokes it at Google and Dropbox (Microsoft offers no revocation endpoint for apps – remove access in the Microsoft
+account if needed).
+
+Each provider requires an app registration whose **client ID** is compiled into the app. Providers without a client
+ID are simply not shown. Copy `src/Tankbuch.App/CloudClientIds.props.example` to `CloudClientIds.props` (ignored by
+Git) and fill in the IDs – or pass them on the command line, e.g. `dotnet build -p:TankbuchDropboxClientId=…`.
+
+The redirect URIs use the scheme `com.example.tankbuch` (= `ApplicationId`). If you change the `ApplicationId`,
+also change `CloudStorageService.RedirectScheme` and the redirect URIs below.
+
+**Google Drive** – [Google Cloud Console](https://console.cloud.google.com/)
+
+1. Create a project, enable the **Google Drive API**.
+2. *OAuth consent screen*: user type "External", add the scope `…/auth/drive.file`. While the app is in "Testing",
+   add your Google accounts as test users – Google then expires the sign-in after 7 days; "In production" avoids
+   this (`drive.file` is not a restricted scope, so no security assessment is needed).
+3. *Credentials → Create OAuth client ID → Android*: package name `com.example.tankbuch` and the SHA-1 of your
+   signing key (`keytool -list -v -keystore …`). Under *Advanced settings* enable **Custom URI scheme**
+   (disabled by default for new clients).
+4. Redirect URI used by the app: `com.example.tankbuch:/oauth2redirect` → `TankbuchGoogleDriveClientId`.
+
+**OneDrive** – [Microsoft Entra admin center](https://entra.microsoft.com/) → *App registrations → New registration*
+
+1. Supported account types: "Accounts in any organizational directory and personal Microsoft accounts".
+2. *Authentication → Add a platform → Mobile and desktop applications*, custom redirect URI
+   `com.example.tankbuch://oauth2redirect`.
+3. *API permissions*: Microsoft Graph (delegated) `Files.ReadWrite`, `User.Read`, `offline_access`.
+4. *Application (client) ID* → `TankbuchOneDriveClientId`.
+
+**Dropbox** – [Dropbox App Console](https://www.dropbox.com/developers/apps)
+
+1. *Create app*: Scoped access, "Full Dropbox" (needed for shared folders; "App folder" also works if every device
+   uses the same account).
+2. *Permissions*: `files.content.read`, `files.content.write`, `account_info.read` – click *Submit*.
+3. *Settings → OAuth 2 → Redirect URIs*: `com.example.tankbuch://oauth2redirect`; "Allow public clients (PKCE)"
+   must be enabled.
+4. *App key* → `TankbuchDropboxClientId`. In development status, up to 500 users can sign in without a review.
 
 ## Languages
 

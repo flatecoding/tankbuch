@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Client-IDs für Google Drive, OneDrive und Dropbox.
+    Diese Datei nach CloudClientIds.props kopieren und die IDs der eigenen App-Registrierungen eintragen
+    (Anleitung in der README). CloudClientIds.props wird nicht eingecheckt.
+    Leer gelassene Anbieter werden in der App nicht angeboten. Client-Secrets werden NICHT benötigt.
+  -->
+  <PropertyGroup>
+    <!-- Google Cloud Console → APIs & Dienste → Anmeldedaten → OAuth-Client-ID (Typ Android) -->
+    <TankbuchGoogleDriveClientId></TankbuchGoogleDriveClientId>
+    <!-- Microsoft Entra → App-Registrierungen → Anwendungs-ID (Client) -->
+    <TankbuchOneDriveClientId></TankbuchOneDriveClientId>
+    <!-- Dropbox App Console → App key -->
+    <TankbuchDropboxClientId></TankbuchDropboxClientId>
+  </PropertyGroup>
+</Project>

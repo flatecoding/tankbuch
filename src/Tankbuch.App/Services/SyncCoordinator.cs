@@ -1,4 +1,5 @@
 using Tankbuch.Core.Nextcloud;
+using Tankbuch.Core.Storage;
 using Tankbuch.Core.Sync;
 using Tankbuch.App.Resources.Strings;
 using Tankbuch.Core.Resources;
@@ -26,11 +27,13 @@ public sealed class SyncCoordinator
     private readonly DatabaseProvider _databases;
     private readonly SettingsService _settings;
     private readonly HttpClient _http;
+    private readonly CloudStorageService _cloud;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _debounce;
 
-    public SyncCoordinator(ProfileService profiles, DatabaseProvider databases, SettingsService settings, HttpClient http)
+    public SyncCoordinator(ProfileService profiles, DatabaseProvider databases, SettingsService settings, HttpClient http, CloudStorageService cloud)
     {
+        _cloud = cloud;
         _profiles = profiles;
         _databases = databases;
         _settings = settings;
@@ -99,30 +102,30 @@ public sealed class SyncCoordinator
         SetSyncing(true);
         try
         {
-            var account = await _profiles.GetAccountAsync(profile);
-            if (account is null)
+            var store = await CreateStoreAsync(profile);
+            if (store is null)
             {
                 return Report(trigger, SyncResult.Failed(AppResources.SyncNoAppPassword), profile, store: true);
             }
 
             var db = await _databases.GetAsync(profile);
             var engine = new SyncEngine(Path.Combine(FileSystem.CacheDirectory, "sync"));
-            var dav = new WebDavClient(_http, account);
+            var storageName = profile.Provider.DisplayName();
 
             SyncResult result;
             try
             {
-                result = await engine.SyncAsync(db, dav, profile.RemoteFolder, profile.RemoteFileName, ct);
+                result = await engine.SyncAsync(db, store, profile.RemoteFolder, profile.RemoteFileName, ct);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                result = SyncResult.Failed(AppResources.SyncTimeout);
+                result = SyncResult.Failed(AppResources.SyncTimeout.Fmt(storageName));
             }
             catch (HttpRequestException ex)
             {
-                result = SyncResult.Failed(AppResources.SyncUnreachable.Fmt(ex.Message));
+                result = SyncResult.Failed(AppResources.SyncUnreachable.Fmt(storageName, ex.Message));
             }
-            catch (NextcloudException ex)
+            catch (RemoteStorageException ex)
             {
                 result = SyncResult.Failed(ex.Message);
             }
@@ -138,6 +141,20 @@ public sealed class SyncCoordinator
             SetSyncing(false);
             _gate.Release();
         }
+    }
+
+    /// <summary>WebDAV für Nextcloud, sonst der passende Cloud-Client. Null, wenn keine Anmeldedaten gespeichert sind.</summary>
+    private async Task<IRemoteFileStore?> CreateStoreAsync(Core.Profiles.Profile profile)
+    {
+        if (profile.Provider == CloudProvider.Nextcloud)
+        {
+            return await _profiles.GetAccountAsync(profile) is { } account ? new WebDavClient(_http, account) : null;
+        }
+
+        var refreshToken = await _profiles.GetRefreshTokenAsync(profile);
+        return refreshToken is null
+            ? null
+            : _cloud.CreateStore(profile, refreshToken, token => _profiles.SaveRefreshTokenAsync(profile.Id, token));
     }
 
     private SyncResult Report(SyncTrigger trigger, SyncResult result, Core.Profiles.Profile profile, bool store)

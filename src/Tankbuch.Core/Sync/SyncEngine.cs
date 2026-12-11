@@ -1,7 +1,7 @@
 using SQLite;
 using Tankbuch.Core.Data;
-using Tankbuch.Core.Nextcloud;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.Core.Sync;
 
@@ -21,12 +21,13 @@ public sealed record SyncResult(bool Success, string Message, int Pulled, int Pu
 }
 
 /// <summary>
-/// Synchronisiert die lokale Datenbank mit einer SQLite-Datei auf der Nextcloud:
+/// Synchronisiert die lokale Datenbank mit einer SQLite-Datei auf einem Netzwerkspeicher
+/// (Nextcloud, Google Drive, OneDrive, Dropbox):
 /// <list type="number">
-///   <item>Datei per WebDAV herunterladen (inkl. ETag) – oder leer beginnen, wenn sie noch fehlt.</item>
+///   <item>Datei herunterladen (inkl. Versionskennung) – oder leer beginnen, wenn sie noch fehlt.</item>
 ///   <item>Beide Datenbanken datensatzweise zusammenführen (<see cref="DatabaseMerger"/>).</item>
-///   <item>Bei lokalen Änderungen die zusammengeführte Datei mit If-Match hochladen.</item>
-///   <item>Hat ein anderes Gerät inzwischen hochgeladen (HTTP 412), alles noch einmal.</item>
+///   <item>Bei lokalen Änderungen die zusammengeführte Datei hochladen – nur, wenn die Version noch stimmt.</item>
+///   <item>Hat ein anderes Gerät inzwischen hochgeladen, alles noch einmal.</item>
 /// </list>
 /// </summary>
 public sealed class SyncEngine
@@ -42,7 +43,7 @@ public sealed class SyncEngine
 
     public async Task<SyncResult> SyncAsync(
         TankbuchDatabase local,
-        WebDavClient dav,
+        IRemoteFileStore store,
         string remoteFolder,
         string remoteFileName,
         CancellationToken ct)
@@ -57,10 +58,10 @@ public sealed class SyncEngine
         {
             ct.ThrowIfCancellationRequested();
 
-            var remote = await dav.DownloadAsync(remotePath, ct);
+            var remote = await store.DownloadAsync(remotePath, ct);
             if (remote is null && !string.IsNullOrWhiteSpace(remoteFolder))
             {
-                await dav.EnsureFolderAsync(remoteFolder, ct);
+                await store.EnsureFolderAsync(remoteFolder, ct);
             }
 
             Directory.CreateDirectory(_tempDirectory);
@@ -112,7 +113,7 @@ public sealed class SyncEngine
                 }
 
                 var bytes = await File.ReadAllBytesAsync(tempFile, ct);
-                var outcome = await dav.UploadAsync(remotePath, bytes, remote?.ETag, ct);
+                var outcome = await store.UploadAsync(remotePath, bytes, remote?.Version, ct);
                 if (outcome == UploadOutcome.Success)
                 {
                     totalPushed += merge.PushedToRemote;

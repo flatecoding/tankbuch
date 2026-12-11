@@ -116,13 +116,15 @@
     <value>Automatic sync only on Wi-Fi.</value>
   </data>
   <data name="SyncNoAppPassword" xml:space="preserve">
-    <value>No app password stored. Please sign in to the profile again.</value>
+    <value>No sign-in data stored. Please sign in to the profile again.</value>
   </data>
   <data name="SyncTimeout" xml:space="preserve">
-    <value>The connection to the Nextcloud timed out.</value>
+    <value>The connection to {0} timed out.</value>
+    <comment>{0} = Nextcloud, Dropbox …</comment>
   </data>
   <data name="SyncUnreachable" xml:space="preserve">
-    <value>Nextcloud not reachable: {0}</value>
+    <value>{0} not reachable: {1}</value>
+    <comment>{0} = Nextcloud, Dropbox …, {1} = Grund</comment>
   </data>
   <data name="SyncFailed" xml:space="preserve">
     <value>Sync failed: {0}</value>
@@ -364,10 +366,10 @@
     <value>In the browser you can sign in with your password or – if set up in your Nextcloud – with a passkey. The app only receives its own app password, which you can revoke at any time in your Nextcloud under Settings → Security.</value>
   </data>
   <data name="LoginWithoutNextcloud" xml:space="preserve">
-    <value>Without Nextcloud</value>
+    <value>Without network storage</value>
   </data>
   <data name="LoginLocalHint" xml:space="preserve">
-    <value>The database is stored on this device only – ideal if you use Tankbuch on your own or want to try the app. You can export backups in the settings and connect a Nextcloud at any time later.</value>
+    <value>The database is stored on this device only – ideal if you use Tankbuch on your own or want to try the app. You can export backups in the settings and connect a network storage at any time later.</value>
   </data>
   <data name="LoginUseLocally" xml:space="preserve">
     <value>Use on this device only</value>
@@ -378,11 +380,18 @@
   <data name="LoginIntro" xml:space="preserve">
     <value>Sign in with your Nextcloud. The data is stored as an SQLite file in your Nextcloud. Without Nextcloud it stays on this device only.</value>
   </data>
+  <data name="LoginIntroCloud" xml:space="preserve">
+    <value>Sign in with your Nextcloud, Google Drive, OneDrive or Dropbox. The data is stored there as an SQLite file. Without network storage it stays on this device only.</value>
+  </data>
+  <data name="LoginIntroConnectCloud" xml:space="preserve">
+    <value>The local profile "{0}" will be connected to the network storage you choose here. Existing entries are kept and transferred to the file on the first sync.</value>
+    <comment>{0} = Profilname</comment>
+  </data>
   <data name="LoginUseLocallyTitle" xml:space="preserve">
-    <value>Use without Nextcloud</value>
+    <value>Use without network storage</value>
   </data>
   <data name="LoginUseLocallyMessage" xml:space="preserve">
-    <value>The data is stored on this device only. You can connect the profile to a Nextcloud later in the settings.
+    <value>The data is stored on this device only. You can connect the profile to a network storage later in the settings.
 
 Profile name:</value>
   </data>
@@ -401,14 +410,35 @@ Profile name:</value>
   <data name="LoginFailed" xml:space="preserve">
     <value>Login failed</value>
   </data>
+  <data name="LoginCloudHeader" xml:space="preserve">
+    <value>Cloud storage</value>
+  </data>
+  <data name="LoginCloudButton" xml:space="preserve">
+    <value>Sign in with {0}</value>
+    <comment>{0} = Google Drive, OneDrive, Dropbox</comment>
+  </data>
+  <data name="LoginCloudHint" xml:space="preserve">
+    <value>You sign in in the browser at the provider. The app never receives your password, only an access you can remove at any time in your account settings.</value>
+  </data>
+  <data name="LoginCloudWait" xml:space="preserve">
+    <value>Please sign in to {0} in the browser and grant access. You will then return here automatically.</value>
+    <comment>{0} = Anbieter</comment>
+  </data>
+  <data name="LoginCloudStateMismatch" xml:space="preserve">
+    <value>The provider's response does not match this sign-in. Please try again.</value>
+  </data>
+  <data name="LoginCloudNoRefreshToken" xml:space="preserve">
+    <value>{0} did not grant permanent access. Please sign in again.</value>
+    <comment>{0} = Anbieter</comment>
+  </data>
   <data name="ProfilesAdd" xml:space="preserve">
     <value>+ Profile</value>
   </data>
   <data name="ProfilesHint" xml:space="preserve">
-    <value>Tap to switch. Each profile has its own data – with its own Nextcloud login or on this device only.</value>
+    <value>Tap to switch. Each profile has its own data – with its own network storage or on this device only.</value>
   </data>
   <data name="ProfileLocalSubtitle" xml:space="preserve">
-    <value>On this device only (without Nextcloud)</value>
+    <value>On this device only</value>
   </data>
   <data name="ProfileDelete" xml:space="preserve">
     <value>Delete profile</value>
@@ -434,6 +464,10 @@ Profile name:</value>
   <data name="ProfileRemoveMessage" xml:space="preserve">
     <value>"{0}" will be signed out on this device and the app password on the Nextcloud will be revoked. The file on the Nextcloud is kept. Changes that have not been synced yet will be lost.</value>
   </data>
+  <data name="ProfileRemoveCloudMessage" xml:space="preserve">
+    <value>"{0}" will be signed out on this device. The file in {1} is kept. Changes that have not been synced yet will be lost.</value>
+    <comment>{0} = Profilname, {1} = Anbieter</comment>
+  </data>
   <data name="ProfileRemoveAccept" xml:space="preserve">
     <value>Remove</value>
   </data>
@@ -449,14 +483,15 @@ Profile name:</value>
   <data name="SettingsLocalHint" xml:space="preserve">
     <value>The database is stored on this device only. If you uninstall the app or remove the profile, the data is gone – so export a backup from time to time.</value>
   </data>
-  <data name="SettingsConnectNextcloud" xml:space="preserve">
-    <value>Connect to Nextcloud</value>
+  <data name="SettingsConnectStorage" xml:space="preserve">
+    <value>Connect network storage</value>
   </data>
   <data name="SettingsConnectHint" xml:space="preserve">
-    <value>Existing entries are kept and transferred to the Nextcloud on the first sync.</value>
+    <value>Existing entries are kept and transferred to the network storage on the first sync.</value>
   </data>
   <data name="SettingsRemoteHeader" xml:space="preserve">
-    <value>LOCATION IN THE NEXTCLOUD</value>
+    <value>LOCATION · {0}</value>
+    <comment>{0} = NEXTCLOUD, DROPBOX … (Großbuchstaben)</comment>
   </data>
   <data name="SettingsFolder" xml:space="preserve">
     <value>Folder (empty = root folder)</value>
@@ -466,6 +501,13 @@ Profile name:</value>
   </data>
   <data name="SettingsShareHint" xml:space="preserve">
     <value>For a shared Tankbuch, share the folder in the Nextcloud with your partner. Each person enters the path under which the folder appears for them.</value>
+  </data>
+  <data name="SettingsShareHintDropbox" xml:space="preserve">
+    <value>For a shared Tankbuch, share the folder in Dropbox with your partner. Each person enters the path under which the folder appears for them.</value>
+  </data>
+  <data name="SettingsShareHintSameAccount" xml:space="preserve">
+    <value>With {0}, all devices must sign in with the same account. The app cannot use folders shared by others.</value>
+    <comment>{0} = Google Drive, OneDrive</comment>
   </data>
   <data name="SettingsApplyLocation" xml:space="preserve">
     <value>Apply location</value>
@@ -531,7 +573,7 @@ Profile name:</value>
     <value>No profile</value>
   </data>
   <data name="SettingsLocalServer" xml:space="preserve">
-    <value>Stored on this device only (without Nextcloud)</value>
+    <value>Stored on this device only</value>
   </data>
   <data name="SettingsLastSync" xml:space="preserve">
     <value>Last sync: {0} {1}</value>

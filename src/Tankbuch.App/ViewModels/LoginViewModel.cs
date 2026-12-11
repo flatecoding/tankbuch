@@ -5,14 +5,18 @@ using Tankbuch.Core.Nextcloud;
 using Tankbuch.Core.Profiles;
 using Tankbuch.App.Resources.Strings;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.App.ViewModels;
+
+/// <summary>Schaltfläche für einen Cloud-Anbieter auf der Anmeldeseite.</summary>
+public sealed record CloudOption(CloudProvider Provider, string Text, System.Windows.Input.ICommand Command);
 
 /// <summary>
 /// Anmeldung über den Nextcloud Login Flow v2. Die eigentliche Anmeldung (Passwort, 2FA oder Passkey)
 /// passiert im Browser auf der Nextcloud-Seite; die App erhält nur ein widerrufbares App-Passwort.
-/// Alternativ kann ein lokales Profil ohne Nextcloud angelegt werden. Mit dem Query-Parameter
-/// <c>connect=&lt;ProfilId&gt;</c> wird stattdessen ein bestehendes lokales Profil mit der Nextcloud verbunden.
+/// Alternativ Google Drive, OneDrive oder Dropbox (OAuth im Browser) oder ein lokales Profil ohne Netzwerkspeicher.
+/// Mit dem Query-Parameter <c>connect=&lt;ProfilId&gt;</c> wird stattdessen ein bestehendes lokales Profil verbunden.
 /// </summary>
 public partial class LoginViewModel : ObservableObject, IQueryAttributable
 {
@@ -20,6 +24,7 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
     private readonly OcsClient _ocs;
     private readonly ProfileService _profiles;
     private readonly SyncCoordinator _sync;
+    private readonly CloudStorageService _cloud;
     private CancellationTokenSource? _cts;
 
     [ObservableProperty]
@@ -27,7 +32,7 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
     private string _serverUrl = Preferences.Default.Get("lastServerUrl", string.Empty);
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(LoginCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LoginCommand), nameof(SignInCloudCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -38,8 +43,12 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
     [NotifyPropertyChangedFor(nameof(IsConnectMode), nameof(IntroText), nameof(CanGoBack))]
     private Profile? _connectProfile;
 
-    public LoginViewModel(LoginFlowV2Client loginFlow, OcsClient ocs, ProfileService profiles, SyncCoordinator sync)
+    public LoginViewModel(LoginFlowV2Client loginFlow, OcsClient ocs, ProfileService profiles, SyncCoordinator sync, CloudStorageService cloud)
     {
+        _cloud = cloud;
+        CloudOptions = CloudStorageService.ConfiguredProviders
+            .Select(p => new CloudOption(p, AppResources.LoginCloudButton.Fmt(p.DisplayName()), SignInCloudCommand))
+            .ToList();
         _loginFlow = loginFlow;
         _ocs = ocs;
         _profiles = profiles;
@@ -50,9 +59,18 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
 
     public bool IsConnectMode => ConnectProfile is not null;
 
-    public string IntroText => ConnectProfile is { } p
-        ? AppResources.LoginIntroConnect.Fmt(p.Title)
-        : AppResources.LoginIntro;
+    /// <summary>Anbieter, für die beim Build eine Client-ID hinterlegt wurde.</summary>
+    public IReadOnlyList<CloudOption> CloudOptions { get; }
+
+    public bool HasCloudOptions => CloudOptions.Count > 0;
+
+    public string IntroText => (ConnectProfile, HasCloudOptions) switch
+    {
+        ({ } p, true) => AppResources.LoginIntroConnectCloud.Fmt(p.Title),
+        ({ } p, false) => AppResources.LoginIntroConnect.Fmt(p.Title),
+        (null, true) => AppResources.LoginIntroCloud,
+        _ => AppResources.LoginIntro,
+    };
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -92,6 +110,8 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
         _profiles.SetActive(profile.Id);
         await Shell.Current.GoToAsync(AppShell.VehiclesRoute);
     }
+
+    private bool CanSignInCloud() => !IsBusy;
 
     private bool CanLogin() => !IsBusy && !string.IsNullOrWhiteSpace(ServerUrl);
 
@@ -157,7 +177,64 @@ public partial class LoginViewModel : ObservableObject, IQueryAttributable
         {
             StatusText = AppResources.LoginCancelled;
         }
-        catch (Exception ex) when (ex is NextcloudException or HttpRequestException or ArgumentException or UriFormatException)
+        catch (Exception ex) when (ex is RemoteStorageException or HttpRequestException or ArgumentException or UriFormatException)
+        {
+            StatusText = string.Empty;
+            await Dialogs.InfoAsync(AppResources.LoginFailed, ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+            _cts?.Dispose();
+            _cts = null;
+        }
+    }
+
+    /// <summary>Anmeldung bei Google Drive, OneDrive oder Dropbox im Browser (OAuth mit PKCE).</summary>
+    [RelayCommand(CanExecute = nameof(CanSignInCloud))]
+    private async Task SignInCloudAsync(CloudProvider provider)
+    {
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        IsBusy = true;
+
+        try
+        {
+            StatusText = AppResources.LoginCloudWait.Fmt(provider.DisplayName());
+            var signIn = await _cloud.SignInAsync(provider, ct);
+
+            var existing = _profiles.Profiles.FirstOrDefault(p =>
+                !p.IsLocal && p.Provider == provider && p.UserId == signIn.Account.Id);
+            Profile profile;
+            if (ConnectProfile is { } local)
+            {
+                await _profiles.ConnectLocalToCloudAsync(local, signIn);
+                profile = local;
+                ConnectProfile = null;
+            }
+            else if (existing is not null)
+            {
+                // Erneute Anmeldung desselben Kontos (z. B. Zugriff widerrufen): Daten und Einstellungen bleiben.
+                await _profiles.ReplaceRefreshTokenAsync(existing, signIn);
+                profile = existing;
+            }
+            else
+            {
+                profile = await _profiles.AddCloudAsync(signIn);
+            }
+
+            _profiles.SetActive(profile.Id);
+
+            StatusText = string.Empty;
+            await Shell.Current.GoToAsync(AppShell.VehiclesRoute);
+            _ = _sync.SyncAsync(SyncTrigger.Manual);
+        }
+        catch (OperationCanceledException)
+        {
+            // Browser ohne Anmeldung geschlossen oder Abbrechen getippt
+            StatusText = AppResources.LoginCancelled;
+        }
+        catch (Exception ex) when (ex is RemoteStorageException or HttpRequestException)
         {
             StatusText = string.Empty;
             await Dialogs.InfoAsync(AppResources.LoginFailed, ex.Message);

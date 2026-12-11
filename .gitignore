@@ -78,6 +78,8 @@ launchSettings.local.json
 .env.*
 secrets.json
 appsettings.*.local.json
+# Eigene Client-IDs für Google Drive, OneDrive, Dropbox (Vorlage: CloudClientIds.props.example)
+CloudClientIds.props
 
 # Sonstiges
 *.log

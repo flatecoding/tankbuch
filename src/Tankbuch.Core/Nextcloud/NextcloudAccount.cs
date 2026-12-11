@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.Core.Nextcloud;
 
@@ -47,7 +48,7 @@ public static class ServerUrl
     }
 }
 
-public sealed class NextcloudException : Exception
+public sealed class NextcloudException : RemoteStorageException
 {
     public NextcloudException(string message, Exception? inner = null) : base(message, inner)
     {

@@ -30,6 +30,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<LoginFlowV2Client>();
         builder.Services.AddSingleton<OcsClient>();
+        builder.Services.AddSingleton<CloudStorageService>();
 
         builder.Services.AddSingleton<SettingsService>();
         builder.Services.AddSingleton<ProfileService>();

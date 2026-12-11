@@ -5,6 +5,7 @@ using Tankbuch.App.Services;
 using Tankbuch.Core.Profiles;
 using Tankbuch.App.Resources.Strings;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.App.ViewModels;
 
@@ -18,7 +19,7 @@ public sealed class ProfileItem
 
     public string Subtitle => Profile.IsLocal
         ? AppResources.ProfileLocalSubtitle
-        : $"{Profile.LoginName} @ {Profile.ServerHost} · {Profile.RemotePathDisplay}";
+        : $"{Profile.AccountDisplay} · {Profile.RemotePathDisplay}";
 
     public string RemoveText => Profile.IsLocal ? AppResources.ProfileDelete : AppResources.ProfileSignOut;
 
@@ -68,7 +69,9 @@ public partial class ProfilesViewModel : ObservableObject
                 AppResources.ProfileDeleteLocalAccept)
             : await Dialogs.ConfirmAsync(
                 AppResources.ProfileRemoveTitle,
-                AppResources.ProfileRemoveMessage.Fmt(item.Title),
+                item.Profile.Provider == CloudProvider.Nextcloud
+                    ? AppResources.ProfileRemoveMessage.Fmt(item.Title)
+                    : AppResources.ProfileRemoveCloudMessage.Fmt(item.Title, item.Profile.Provider.DisplayName()),
                 AppResources.ProfileRemoveAccept);
         if (!ok)
         {

@@ -113,13 +113,13 @@
     <value>Automatischer Sync nur im WLAN.</value>
   </data>
   <data name="SyncNoAppPassword" xml:space="preserve">
-    <value>Kein App-Passwort gespeichert. Bitte Profil neu anmelden.</value>
+    <value>Keine Anmeldedaten gespeichert. Bitte Profil neu anmelden.</value>
   </data>
   <data name="SyncTimeout" xml:space="preserve">
-    <value>Zeitüberschreitung bei der Verbindung zur Nextcloud.</value>
+    <value>Zeitüberschreitung bei der Verbindung zu {0}.</value>
   </data>
   <data name="SyncUnreachable" xml:space="preserve">
-    <value>Nextcloud nicht erreichbar: {0}</value>
+    <value>{0} nicht erreichbar: {1}</value>
   </data>
   <data name="SyncFailed" xml:space="preserve">
     <value>Sync fehlgeschlagen: {0}</value>
@@ -356,10 +356,10 @@
     <value>Im Browser kannst du dich mit Passwort oder – falls in der Nextcloud eingerichtet – mit einem Passkey anmelden. Die App erhält nur ein eigenes App-Passwort, das du in der Nextcloud unter Einstellungen → Sicherheit jederzeit widerrufen kannst.</value>
   </data>
   <data name="LoginWithoutNextcloud" xml:space="preserve">
-    <value>Ohne Nextcloud</value>
+    <value>Ohne Netzwerkspeicher</value>
   </data>
   <data name="LoginLocalHint" xml:space="preserve">
-    <value>Die Datenbank wird nur auf diesem Gerät gespeichert – ideal, wenn du das Tankbuch alleine nutzt oder die App ausprobieren willst. Sicherungen kannst du in den Einstellungen exportieren; eine Nextcloud lässt sich später jederzeit verbinden.</value>
+    <value>Die Datenbank wird nur auf diesem Gerät gespeichert – ideal, wenn du das Tankbuch alleine nutzt oder die App ausprobieren willst. Sicherungen kannst du in den Einstellungen exportieren; ein Netzwerkspeicher lässt sich später jederzeit verbinden.</value>
   </data>
   <data name="LoginUseLocally" xml:space="preserve">
     <value>Nur auf diesem Gerät nutzen</value>
@@ -370,11 +370,17 @@
   <data name="LoginIntro" xml:space="preserve">
     <value>Melde dich mit deiner Nextcloud an. Die Daten werden als SQLite-Datei in deiner Nextcloud gespeichert. Ohne Nextcloud bleiben sie nur auf diesem Gerät.</value>
   </data>
+  <data name="LoginIntroCloud" xml:space="preserve">
+    <value>Melde dich mit deiner Nextcloud, Google Drive, OneDrive oder Dropbox an. Die Daten werden dort als SQLite-Datei gespeichert. Ohne Netzwerkspeicher bleiben sie nur auf diesem Gerät.</value>
+  </data>
+  <data name="LoginIntroConnectCloud" xml:space="preserve">
+    <value>Das lokale Profil "{0}" wird mit dem Netzwerkspeicher verbunden, den du hier auswählst. Die vorhandenen Einträge bleiben erhalten und werden beim ersten Sync in die Datei übernommen.</value>
+  </data>
   <data name="LoginUseLocallyTitle" xml:space="preserve">
-    <value>Ohne Nextcloud nutzen</value>
+    <value>Ohne Netzwerkspeicher nutzen</value>
   </data>
   <data name="LoginUseLocallyMessage" xml:space="preserve">
-    <value>Die Daten werden nur auf diesem Gerät gespeichert. Du kannst das Profil später in den Einstellungen mit einer Nextcloud verbinden.
+    <value>Die Daten werden nur auf diesem Gerät gespeichert. Du kannst das Profil später in den Einstellungen mit einem Netzwerkspeicher verbinden.
 
 Name des Profils:</value>
   </data>
@@ -393,14 +399,32 @@ Name des Profils:</value>
   <data name="LoginFailed" xml:space="preserve">
     <value>Anmeldung fehlgeschlagen</value>
   </data>
+  <data name="LoginCloudHeader" xml:space="preserve">
+    <value>Cloud-Speicher</value>
+  </data>
+  <data name="LoginCloudButton" xml:space="preserve">
+    <value>Mit {0} anmelden</value>
+  </data>
+  <data name="LoginCloudHint" xml:space="preserve">
+    <value>Die Anmeldung erfolgt im Browser beim Anbieter. Die App erhält nie dein Passwort, sondern nur einen Zugriff, den du in deinen Kontoeinstellungen jederzeit entfernen kannst.</value>
+  </data>
+  <data name="LoginCloudWait" xml:space="preserve">
+    <value>Bitte im Browser bei {0} anmelden und den Zugriff erlauben. Danach kehrst du automatisch hierher zurück.</value>
+  </data>
+  <data name="LoginCloudStateMismatch" xml:space="preserve">
+    <value>Die Antwort des Anbieters passt nicht zu dieser Anmeldung. Bitte erneut versuchen.</value>
+  </data>
+  <data name="LoginCloudNoRefreshToken" xml:space="preserve">
+    <value>{0} hat keinen dauerhaften Zugriff erteilt. Bitte erneut anmelden.</value>
+  </data>
   <data name="ProfilesAdd" xml:space="preserve">
     <value>+ Profil</value>
   </data>
   <data name="ProfilesHint" xml:space="preserve">
-    <value>Tippen zum Wechseln. Jedes Profil hat seine eigenen Daten – mit eigener Nextcloud-Anmeldung oder nur auf diesem Gerät.</value>
+    <value>Tippen zum Wechseln. Jedes Profil hat seine eigenen Daten – mit eigenem Netzwerkspeicher oder nur auf diesem Gerät.</value>
   </data>
   <data name="ProfileLocalSubtitle" xml:space="preserve">
-    <value>Nur auf diesem Gerät (ohne Nextcloud)</value>
+    <value>Nur auf diesem Gerät</value>
   </data>
   <data name="ProfileDelete" xml:space="preserve">
     <value>Profil löschen</value>
@@ -426,6 +450,9 @@ Name des Profils:</value>
   <data name="ProfileRemoveMessage" xml:space="preserve">
     <value>"{0}" wird von diesem Gerät abgemeldet und das App-Passwort auf der Nextcloud widerrufen. Die Datei auf der Nextcloud bleibt erhalten. Noch nicht synchronisierte Änderungen gehen verloren.</value>
   </data>
+  <data name="ProfileRemoveCloudMessage" xml:space="preserve">
+    <value>"{0}" wird von diesem Gerät abgemeldet. Die Datei in {1} bleibt erhalten. Noch nicht synchronisierte Änderungen gehen verloren.</value>
+  </data>
   <data name="ProfileRemoveAccept" xml:space="preserve">
     <value>Entfernen</value>
   </data>
@@ -441,14 +468,14 @@ Name des Profils:</value>
   <data name="SettingsLocalHint" xml:space="preserve">
     <value>Die Datenbank liegt nur auf diesem Gerät. Beim Deinstallieren der App oder Entfernen des Profils sind die Daten weg – exportiere deshalb ab und zu eine Sicherung.</value>
   </data>
-  <data name="SettingsConnectNextcloud" xml:space="preserve">
-    <value>Mit Nextcloud verbinden</value>
+  <data name="SettingsConnectStorage" xml:space="preserve">
+    <value>Netzwerkspeicher verbinden</value>
   </data>
   <data name="SettingsConnectHint" xml:space="preserve">
-    <value>Vorhandene Einträge bleiben erhalten und werden beim ersten Sync in die Nextcloud übernommen.</value>
+    <value>Vorhandene Einträge bleiben erhalten und werden beim ersten Sync in den Netzwerkspeicher übernommen.</value>
   </data>
   <data name="SettingsRemoteHeader" xml:space="preserve">
-    <value>SPEICHERORT IN DER NEXTCLOUD</value>
+    <value>SPEICHERORT · {0}</value>
   </data>
   <data name="SettingsFolder" xml:space="preserve">
     <value>Ordner (leer = Stammordner)</value>
@@ -458,6 +485,12 @@ Name des Profils:</value>
   </data>
   <data name="SettingsShareHint" xml:space="preserve">
     <value>Für ein gemeinsames Tankbuch den Ordner in der Nextcloud mit dem Partner teilen. Jeder trägt hier den Pfad ein, unter dem der Ordner bei ihm erscheint.</value>
+  </data>
+  <data name="SettingsShareHintDropbox" xml:space="preserve">
+    <value>Für ein gemeinsames Tankbuch den Ordner in Dropbox mit dem Partner teilen. Jeder trägt hier den Pfad ein, unter dem der Ordner bei ihm erscheint.</value>
+  </data>
+  <data name="SettingsShareHintSameAccount" xml:space="preserve">
+    <value>Bei {0} müssen sich alle Geräte mit demselben Konto anmelden. Von anderen freigegebene Ordner kann die App nicht verwenden.</value>
   </data>
   <data name="SettingsApplyLocation" xml:space="preserve">
     <value>Speicherort übernehmen</value>
@@ -523,7 +556,7 @@ Name des Profils:</value>
     <value>Kein Profil</value>
   </data>
   <data name="SettingsLocalServer" xml:space="preserve">
-    <value>Nur auf diesem Gerät gespeichert (ohne Nextcloud)</value>
+    <value>Nur auf diesem Gerät gespeichert</value>
   </data>
   <data name="SettingsLastSync" xml:space="preserve">
     <value>Letzter Sync: {0} {1}</value>

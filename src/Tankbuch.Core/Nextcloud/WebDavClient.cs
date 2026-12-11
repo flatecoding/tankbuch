@@ -1,24 +1,15 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.Core.Nextcloud;
-
-public sealed record RemoteFile(byte[] Content, string? ETag);
-
-public enum UploadOutcome
-{
-    Success,
-
-    /// <summary>Die Datei wurde zwischenzeitlich von einem anderen Gerät geändert (HTTP 412).</summary>
-    Conflict,
-}
 
 /// <summary>
 /// Minimaler WebDAV-Client für genau eine Datei. Nutzt ETags (If-Match / If-None-Match),
 /// damit zwei Geräte sich beim gleichzeitigen Hochladen nicht gegenseitig überschreiben.
 /// </summary>
-public sealed class WebDavClient
+public sealed class WebDavClient : IRemoteFileStore
 {
     private static readonly HttpMethod MkCol = new("MKCOL");
 

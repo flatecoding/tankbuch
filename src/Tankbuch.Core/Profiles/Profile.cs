@@ -1,13 +1,14 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.Core.Profiles;
 
 /// <summary>
-/// Ein Benutzerprofil = eine Nextcloud-Anmeldung plus Speicherort des Tankbuchs – oder ein
-/// rein lokales Profil (<see cref="IsLocal"/>), dessen Datenbank nur auf dem Gerät liegt.
-/// Das App-Passwort liegt NICHT hier, sondern im sicheren Speicher des Geräts.
+/// Ein Benutzerprofil = eine Anmeldung bei einem Netzwerkspeicher (Nextcloud, Google Drive, OneDrive, Dropbox)
+/// plus Speicherort des Tankbuchs – oder ein rein lokales Profil (<see cref="IsLocal"/>), dessen Datenbank nur
+/// auf dem Gerät liegt. App-Passwort bzw. Refresh-Token liegen NICHT hier, sondern im sicheren Speicher des Geräts.
 /// </summary>
 public sealed class Profile
 {
@@ -35,15 +36,21 @@ public sealed class Profile
     public string Title => HasDefaultName ? Strings.LocalProfileDefaultName : DisplayName;
 
     /// <summary>
-    /// Lokales Profil ohne Nextcloud: Die Datenbank liegt nur auf diesem Gerät, es wird nie synchronisiert.
-    /// Kann später mit einer Nextcloud verbunden werden (dann wird es ein normales Profil, die Daten bleiben).
+    /// Lokales Profil ohne Netzwerkspeicher: Die Datenbank liegt nur auf diesem Gerät, es wird nie synchronisiert.
+    /// Kann später verbunden werden (dann wird es ein normales Profil, die Daten bleiben).
     /// </summary>
     public bool IsLocal { get; set; }
 
+    /// <summary>Netzwerkspeicher eines nicht lokalen Profils. Ältere Profile ohne Angabe sind Nextcloud-Profile.</summary>
+    public CloudProvider Provider { get; set; } = CloudProvider.Nextcloud;
+
+    /// <summary>Nur Nextcloud: Adresse des Servers.</summary>
     public string ServerUrl { get; set; } = string.Empty;
 
+    /// <summary>Anmeldename (Nextcloud) bzw. E-Mail-Adresse oder Name des Kontos (Cloud-Anbieter).</summary>
     public string LoginName { get; set; } = string.Empty;
 
+    /// <summary>Eindeutige Benutzer-ID beim Anbieter – erkennt eine erneute Anmeldung desselben Kontos.</summary>
     public string UserId { get; set; } = string.Empty;
 
     /// <summary>
@@ -71,7 +78,24 @@ public sealed class Profile
     /// <summary>Macht aus einem lokalen Profil ein Nextcloud-Profil. Id und damit die lokale Datenbank bleiben erhalten.</summary>
     public void ConnectToNextcloud(string serverUrl, string loginName, string userId)
     {
+        Connect(CloudProvider.Nextcloud, serverUrl, loginName, userId);
+    }
+
+    /// <summary>Macht aus einem lokalen Profil ein Profil mit Google Drive, OneDrive oder Dropbox.</summary>
+    public void ConnectToCloud(CloudProvider provider, string accountId, string accountName)
+    {
+        if (!provider.UsesOAuth())
+        {
+            throw new ArgumentException("Nextcloud über ConnectToNextcloud verbinden.", nameof(provider));
+        }
+
+        Connect(provider, string.Empty, accountName, accountId);
+    }
+
+    private void Connect(CloudProvider provider, string serverUrl, string loginName, string userId)
+    {
         IsLocal = false;
+        Provider = provider;
         ServerUrl = serverUrl;
         LoginName = loginName;
         UserId = userId;
@@ -88,6 +112,14 @@ public sealed class Profile
 
     [JsonIgnore]
     public string ServerHost => Uri.TryCreate(ServerUrl, UriKind.Absolute, out var uri) ? uri.Host : ServerUrl;
+
+    /// <summary>Wo die Datei liegt: Server der Nextcloud bzw. Name des Anbieters ("Dropbox").</summary>
+    [JsonIgnore]
+    public string StorageName => Provider == CloudProvider.Nextcloud ? ServerHost : Provider.DisplayName();
+
+    /// <summary>"alex@example.com @ Dropbox" bzw. "alex @ cloud.example.com".</summary>
+    [JsonIgnore]
+    public string AccountDisplay => $"{LoginName} @ {StorageName}";
 
     [JsonIgnore]
     public string RemotePathDisplay => $"/{RemoteFolder.Trim('/')}/{RemoteFileName}".Replace("//", "/");

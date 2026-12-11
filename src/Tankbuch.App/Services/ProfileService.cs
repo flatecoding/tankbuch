@@ -1,12 +1,13 @@
 using System.Text.Json;
 using Tankbuch.Core.Nextcloud;
 using Tankbuch.Core.Profiles;
+using Tankbuch.Core.Storage;
 
 namespace Tankbuch.App.Services;
 
 /// <summary>
 /// Verwaltet die Benutzerprofile. Profildaten liegen in den Preferences,
-/// App-Passwörter im SecureStorage (Android Keystore).
+/// App-Passwörter (Nextcloud) und Refresh-Tokens (Google, Microsoft, Dropbox) im SecureStorage (Android Keystore).
 /// </summary>
 public sealed class ProfileService
 {
@@ -14,12 +15,14 @@ public sealed class ProfileService
     private const string ActiveProfileKey = "activeProfileId";
 
     private readonly OcsClient _ocs;
+    private readonly CloudStorageService _cloud;
     private readonly object _lock = new();
     private List<Profile> _profiles;
 
-    public ProfileService(OcsClient ocs)
+    public ProfileService(OcsClient ocs, CloudStorageService cloud)
     {
         _ocs = ocs;
+        _cloud = cloud;
         _profiles = Load();
     }
 
@@ -67,7 +70,28 @@ public sealed class ProfileService
         ProfilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Legt ein lokales Profil ohne Nextcloud an (Daten nur auf diesem Gerät).</summary>
+    /// <summary>Legt ein Profil mit Google Drive, OneDrive oder Dropbox an.</summary>
+    public async Task<Profile> AddCloudAsync(CloudSignIn signIn)
+    {
+        var profile = new Profile
+        {
+            DisplayName = signIn.Account.Name,
+            Provider = signIn.Provider,
+            LoginName = signIn.Account.Email ?? signIn.Account.Name,
+            UserId = signIn.Account.Id,
+        };
+        await SecureStorage.Default.SetAsync(TokenKey(profile.Id), signIn.RefreshToken);
+        lock (_lock)
+        {
+            _profiles.Add(profile);
+            Save();
+        }
+
+        ProfilesChanged?.Invoke(this, EventArgs.Empty);
+        return profile;
+    }
+
+    /// <summary>Legt ein lokales Profil ohne Netzwerkspeicher an (Daten nur auf diesem Gerät).</summary>
     public Profile AddLocal(string displayName)
     {
         var profile = Profile.CreateLocal(displayName);
@@ -91,6 +115,36 @@ public sealed class ProfileService
         profile.ConnectToNextcloud(serverUrl, loginName, userId);
         Update(profile);
     }
+
+    /// <summary>Verbindet ein lokales Profil mit Google Drive, OneDrive oder Dropbox; die lokalen Daten bleiben.</summary>
+    public async Task ConnectLocalToCloudAsync(Profile profile, CloudSignIn signIn)
+    {
+        await SecureStorage.Default.SetAsync(TokenKey(profile.Id), signIn.RefreshToken);
+        _cloud.Forget(profile.Id);
+        profile.ConnectToCloud(signIn.Provider, signIn.Account.Id, signIn.Account.Email ?? signIn.Account.Name);
+        Update(profile);
+    }
+
+    /// <summary>
+    /// Erneute Anmeldung mit demselben Cloud-Konto: nur das Token tauschen. Das alte wird bewusst nicht widerrufen –
+    /// bei Google würde das den Zugriff der App insgesamt und damit auch das neue Token aufheben.
+    /// </summary>
+    public async Task ReplaceRefreshTokenAsync(Profile profile, CloudSignIn signIn)
+    {
+        await SecureStorage.Default.SetAsync(TokenKey(profile.Id), signIn.RefreshToken);
+        _cloud.Forget(profile.Id);
+        profile.LoginName = signIn.Account.Email ?? signIn.Account.Name;
+        Update(profile);
+    }
+
+    public Task<string?> GetRefreshTokenAsync(Profile profile) =>
+        profile.IsLocal || !profile.Provider.UsesOAuth()
+            ? Task.FromResult<string?>(null)
+            : SecureStorage.Default.GetAsync(TokenKey(profile.Id));
+
+    /// <summary>Speichert ein vom Anbieter erneuertes Refresh-Token (Microsoft tauscht es bei jeder Erneuerung).</summary>
+    public Task SaveRefreshTokenAsync(string profileId, string refreshToken) =>
+        SecureStorage.Default.SetAsync(TokenKey(profileId), refreshToken);
 
     /// <summary>Tauscht das App-Passwort eines bestehenden Profils (altes wird – falls noch gültig – widerrufen).</summary>
     public async Task ReplaceCredentialsAsync(Profile profile, string newAppPassword)
@@ -131,7 +185,7 @@ public sealed class ProfileService
 
     public async Task<NextcloudAccount?> GetAccountAsync(Profile profile)
     {
-        if (profile.IsLocal)
+        if (profile.IsLocal || profile.Provider != CloudProvider.Nextcloud)
         {
             return null;
         }
@@ -143,21 +197,28 @@ public sealed class ProfileService
     }
 
     /// <summary>
-    /// Entfernt das Profil, widerruft das App-Passwort auf der Nextcloud und löscht die lokale Kopie.
+    /// Entfernt das Profil, widerruft den Zugriff (App-Passwort bzw. Token, soweit der Anbieter das erlaubt)
+    /// und löscht die lokale Kopie.
     /// Bei einem lokalen Profil sind die Daten damit endgültig weg (außer es gibt eine Sicherung).
     /// </summary>
     public async Task RemoveAsync(Profile profile, DatabaseProvider databases)
     {
         var wasActive = ActiveProfile?.Id == profile.Id;
 
-        var account = await GetAccountAsync(profile);
-        if (account is not null)
+        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
         {
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            await _ocs.TryRevokeAppPasswordAsync(account, cts.Token);
+            if (await GetAccountAsync(profile) is { } account)
+            {
+                await _ocs.TryRevokeAppPasswordAsync(account, cts.Token);
+            }
+            else if (await GetRefreshTokenAsync(profile) is { } refreshToken)
+            {
+                await _cloud.TryRevokeAsync(profile, refreshToken, cts.Token);
+            }
         }
 
         SecureStorage.Default.Remove(SecretKey(profile.Id));
+        SecureStorage.Default.Remove(TokenKey(profile.Id));
         await databases.CloseAsync(profile.Id);
 
         var folder = Path.GetDirectoryName(GetLocalDatabasePath(profile))!;
@@ -181,6 +242,8 @@ public sealed class ProfileService
     }
 
     private static string SecretKey(string profileId) => $"appPassword:{profileId}";
+
+    private static string TokenKey(string profileId) => $"refreshToken:{profileId}";
 
     private static List<Profile> Load()
     {

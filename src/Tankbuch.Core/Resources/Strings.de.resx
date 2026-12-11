@@ -94,6 +94,21 @@
   <data name="SyncConflict" xml:space="preserve">
     <value>Die Datei wird gerade von einem anderen Gerät geändert. Bitte später erneut versuchen.</value>
   </data>
+  <data name="OAuthTokenFailed" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen: {0}</value>
+  </data>
+  <data name="CloudSignInExpired" xml:space="preserve">
+    <value>Anmeldung abgelaufen oder Zugriff widerrufen. Bitte Profil neu anmelden.</value>
+  </data>
+  <data name="CloudUnauthorized" xml:space="preserve">
+    <value>Anmeldung bei {0} abgelaufen. Bitte Profil neu anmelden.</value>
+  </data>
+  <data name="CloudForbidden" xml:space="preserve">
+    <value>Keine Berechtigung für die Datei in {0}.</value>
+  </data>
+  <data name="CloudStorageFull" xml:space="preserve">
+    <value>Kein Speicherplatz mehr in {0}.</value>
+  </data>
   <data name="DemoDieselName" xml:space="preserve">
     <value>Beispiel Diesel</value>
   </data>

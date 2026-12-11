@@ -98,6 +98,25 @@
   <data name="SyncConflict" xml:space="preserve">
     <value>The file is currently being changed by another device. Please try again later.</value>
   </data>
+  <data name="OAuthTokenFailed" xml:space="preserve">
+    <value>Sign-in failed: {0}</value>
+    <comment>{0} = Grund vom Anbieter</comment>
+  </data>
+  <data name="CloudSignInExpired" xml:space="preserve">
+    <value>Sign-in expired or access revoked. Please sign in to the profile again.</value>
+  </data>
+  <data name="CloudUnauthorized" xml:space="preserve">
+    <value>Sign-in to {0} expired. Please sign in to the profile again.</value>
+    <comment>{0} = Anbieter, z. B. Dropbox</comment>
+  </data>
+  <data name="CloudForbidden" xml:space="preserve">
+    <value>No permission for the file in {0}.</value>
+    <comment>{0} = Anbieter</comment>
+  </data>
+  <data name="CloudStorageFull" xml:space="preserve">
+    <value>No storage space left in {0}.</value>
+    <comment>{0} = Anbieter</comment>
+  </data>
   <data name="DemoDieselName" xml:space="preserve">
     <value>Example diesel</value>
   </data>

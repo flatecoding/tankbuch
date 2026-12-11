@@ -6,6 +6,8 @@ using SQLite;
 using Tankbuch.Core.Sync;
 using Tankbuch.App.Resources.Strings;
 using Tankbuch.Core.Resources;
+using Tankbuch.Core.Storage;
+using System.Globalization;
 
 namespace Tankbuch.App.ViewModels;
 
@@ -30,9 +32,9 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _profileServer = string.Empty;
 
-    /// <summary>Aktives Profil ist lokal (ohne Nextcloud) – blendet Nextcloud- und Sync-Bereiche aus.</summary>
+    /// <summary>Aktives Profil ist lokal (ohne Netzwerkspeicher) – blendet Speicherort- und Sync-Bereiche aus.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNextcloudProfile))]
+    [NotifyPropertyChangedFor(nameof(IsSyncedProfile))]
     private bool _isLocalProfile;
 
     [ObservableProperty]
@@ -47,6 +49,13 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _hasDemoData;
+
+    [ObservableProperty]
+    private string _remoteHeader = string.Empty;
+
+    /// <summary>Hinweis zum gemeinsamen Tankbuch – hängt vom Anbieter ab.</summary>
+    [ObservableProperty]
+    private string _shareHint = string.Empty;
 
     [ObservableProperty]
     private string _remoteFolder = string.Empty;
@@ -95,7 +104,7 @@ public partial class SettingsViewModel : ObservableObject
 
     public bool BackgroundSupported => _scheduler.IsSupported;
 
-    public bool IsNextcloudProfile => !IsLocalProfile;
+    public bool IsSyncedProfile => !IsLocalProfile;
 
     public void OnAppearing()
     {
@@ -122,7 +131,15 @@ public partial class SettingsViewModel : ObservableObject
             {
                 null => string.Empty,
                 { IsLocal: true } => AppResources.SettingsLocalServer,
-                _ => $"{profile.LoginName} @ {profile.ServerHost}",
+                _ => profile.AccountDisplay,
+            };
+            var provider = profile?.Provider ?? CloudProvider.Nextcloud;
+            RemoteHeader = AppResources.SettingsRemoteHeader.Fmt(provider.DisplayName().ToUpper(CultureInfo.CurrentCulture));
+            ShareHint = provider switch
+            {
+                CloudProvider.Nextcloud => AppResources.SettingsShareHint,
+                CloudProvider.Dropbox => AppResources.SettingsShareHintDropbox,
+                _ => AppResources.SettingsShareHintSameAccount.Fmt(provider.DisplayName()),
             };
             LocalDatabasePath = profile is null ? string.Empty : ProfileService.GetLocalDatabasePath(profile);
 #if DEBUG
@@ -282,7 +299,7 @@ public partial class SettingsViewModel : ObservableObject
 
     /// <summary>Lokales Profil mit einer Nextcloud verbinden (Login Flow, lokale Daten bleiben erhalten).</summary>
     [RelayCommand]
-    private async Task ConnectNextcloudAsync()
+    private async Task ConnectStorageAsync()
     {
         var profile = _profiles.ActiveProfile;
         if (profile is not { IsLocal: true })

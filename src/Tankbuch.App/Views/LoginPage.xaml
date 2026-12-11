@@ -33,6 +33,25 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Google Drive, OneDrive, Dropbox – nur Anbieter mit beim Build hinterlegter Client-ID -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasCloudOptions}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static res:AppResources.LoginCloudHeader}" Style="{StaticResource FieldLabel}" />
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding CloudOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CloudOption">
+                                <Button Text="{Binding Text}"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding Command}"
+                                        CommandParameter="{Binding Provider}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{x:Static res:AppResources.LoginCloudHint}"
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Lokaler Modus: kein Server nötig, z. B. zum Testen oder wenn man die App alleine nutzt -->
             <Border Style="{StaticResource Card}"
                     IsVisible="{Binding IsConnectMode, Converter={StaticResource InvertedBool}}">

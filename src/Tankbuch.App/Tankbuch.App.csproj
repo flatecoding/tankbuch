@@ -56,4 +56,13 @@
     <ProjectReference Include="..\Tankbuch.Core\Tankbuch.Core.csproj" />
   </ItemGroup>
 
+  <!-- Client-IDs für Google Drive, OneDrive und Dropbox: aus CloudClientIds.props (nicht eingecheckt,
+       Vorlage CloudClientIds.props.example) oder per dotnet build -p:TankbuchDropboxClientId=… -->
+  <Import Project="CloudClientIds.props" Condition="Exists('CloudClientIds.props')" />
+  <ItemGroup>
+    <AssemblyMetadata Include="GoogleDriveClientId" Value="$(TankbuchGoogleDriveClientId)" />
+    <AssemblyMetadata Include="OneDriveClientId" Value="$(TankbuchOneDriveClientId)" />
+    <AssemblyMetadata Include="DropboxClientId" Value="$(TankbuchDropboxClientId)" />
+  </ItemGroup>
+
 </Project>
