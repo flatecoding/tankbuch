@@ -21,7 +21,7 @@ public sealed class CloudStorageService
     /// URI-Schema für den Rücksprung aus dem Browser. Muss der ApplicationId entsprechen (Google verlangt bei
     /// Android-Clients den Paketnamen) und bei jedem Anbieter als Redirect-URI eingetragen sein.
     /// </summary>
-    public const string RedirectScheme = "com.example.tankbuch";
+    public const string RedirectScheme = "io.github.flatecoding.tankbuch";
 
     private readonly HttpClient _http;
     private readonly Dictionary<string, OAuthTokenSource> _tokenSources = [];

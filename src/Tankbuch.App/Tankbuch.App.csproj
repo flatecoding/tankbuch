@@ -12,10 +12,10 @@
     <Nullable>enable</Nullable>
 
     <ApplicationTitle>Tankbuch</ApplicationTitle>
-    <!-- Platzhalter: Vor einer Veröffentlichung im Play Store durch eine eigene, eindeutige ID ersetzen
-         (z. B. umgekehrte eigene Domain wie de.meinedomain.tankbuch). Google Play lehnt com.example.* ab,
-         und nach der ersten Veröffentlichung lässt sich die ID nicht mehr ändern. -->
-    <ApplicationId>com.example.tankbuch</ApplicationId>
+    <!-- Eindeutige Kennung der App (umgekehrter GitHub-Pages-Name). Nach der ersten Installation nicht mehr ändern:
+         Eine andere ID ist für Android eine andere App (Neuinstallation, lokale Daten weg). Hängt auch an der
+         Rücksprungadresse für Google/Microsoft/Dropbox (CloudStorageService.RedirectScheme). -->
+    <ApplicationId>io.github.flatecoding.tankbuch</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
@@ -24,6 +24,26 @@
     <NeutralLanguage>en</NeutralLanguage>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!-- Release: eine installierbare APK (statt nur AAB für Google Play), nur für 64-Bit-ARM (praktisch alle
+       Handys seit etwa 2017) – das hält die Datei klein. Für den x64-Emulator: -p:RuntimeIdentifiers=android-x64 -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- Signieren mit dem eigenen Schlüssel, nur wenn einer angegeben ist:
+         dotnet publish -c Release -p:TankbuchKeystore=C:\pfad\tankbuch.jks
+       Das Passwort kommt aus der Umgebungsvariable TANKBUCH_KEYSTORE_PASSWORD und steht nie in einer Datei.
+       Updates lassen sich nur mit demselben Schlüssel installieren – Schlüssel und Passwort sicher aufbewahren. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(TankbuchKeystore)' != ''">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(TankbuchKeystore)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias Condition="'$(TankbuchKeyAlias)' == ''">tankbuch</AndroidSigningKeyAlias>
+    <AndroidSigningKeyAlias Condition="'$(TankbuchKeyAlias)' != ''">$(TankbuchKeyAlias)</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:TANKBUCH_KEYSTORE_PASSWORD</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:TANKBUCH_KEYSTORE_PASSWORD</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <ItemGroup>
@@ -49,7 +69,7 @@
 
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <!-- WorkManager für die periodische Hintergrund-Synchronisation -->
-    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.10.*" />
+    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.10.5" />
   </ItemGroup>
 
   <ItemGroup>

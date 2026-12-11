@@ -4,6 +4,8 @@
 
 # Build-Ausgaben
 [Bb]in/
+# Ausgabe von dotnet publish -o publish (README: Installing on a phone)
+/publish/
 [Oo]bj/
 [Dd]ebug/
 [Rr]elease/

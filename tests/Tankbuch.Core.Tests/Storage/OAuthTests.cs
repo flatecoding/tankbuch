@@ -27,7 +27,7 @@ public sealed class OAuthTests
     [Fact]
     public void Authorize_url_contains_pkce_and_provider_parameters()
     {
-        var client = new OAuthClient(new HttpClient(), OAuthEndpoints.Dropbox, "app key", "com.example.tankbuch://oauth2redirect");
+        var client = new OAuthClient(new HttpClient(), OAuthEndpoints.Dropbox, "app key", "io.github.flatecoding.tankbuch://oauth2redirect");
 
         var url = new Uri(client.BuildAuthorizeUrl("st", "ch"));
         var query = Parse(url.Query);
@@ -35,7 +35,7 @@ public sealed class OAuthTests
         Assert.Equal("www.dropbox.com", url.Host);
         Assert.Equal("app key", query["client_id"]);
         Assert.Equal("code", query["response_type"]);
-        Assert.Equal("com.example.tankbuch://oauth2redirect", query["redirect_uri"]);
+        Assert.Equal("io.github.flatecoding.tankbuch://oauth2redirect", query["redirect_uri"]);
         Assert.Equal("st", query["state"]);
         Assert.Equal("ch", query["code_challenge"]);
         Assert.Equal("S256", query["code_challenge_method"]);
@@ -46,7 +46,7 @@ public sealed class OAuthTests
     public async Task Code_is_exchanged_with_the_verifier()
     {
         var handler = new FakeHttpHandler(_ => FakeHttpHandler.Json("""{"access_token":"at","refresh_token":"rt","expires_in":3600}"""));
-        var client = new OAuthClient(new HttpClient(handler), OAuthEndpoints.Google, "id", "com.example.tankbuch:/oauth2redirect");
+        var client = new OAuthClient(new HttpClient(handler), OAuthEndpoints.Google, "id", "io.github.flatecoding.tankbuch:/oauth2redirect");
 
         var tokens = await client.ExchangeCodeAsync("the-code", "the-verifier", default);
 

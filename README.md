@@ -35,6 +35,65 @@ tests/Tankbuch.Core.Tests/  xUnit tests for statistics, merging, sync, cloud cli
 
 Visual Studio on Windows works as well (workload *.NET Multi-platform App UI development*).
 
+## Installing on a phone (without an app store)
+
+Releases are signed APK files. Android only installs an update if it is signed with **the same key** as the
+installed app – keep the key file and its password safe (e.g. in a password manager). If the key is lost, the app
+has to be uninstalled and reinstalled; local data survives only via sync or an exported backup.
+
+### 1. Create the signing key (once)
+
+```
+keytool -genkeypair -v -keystore tankbuch.jks -storetype PKCS12 -alias tankbuch -keyalg RSA -keysize 4096 -validity 36500
+```
+
+`keytool` comes with every JDK. Store `tankbuch.jks` **outside** the repository (`*.jks` is ignored by Git anyway).
+For the Google Drive client ID you need the SHA-1 fingerprint: `keytool -list -v -keystore tankbuch.jks`.
+
+### 2a. Build locally
+
+```
+# PowerShell
+$env:TANKBUCH_KEYSTORE_PASSWORD = "<password>"
+dotnet publish src/Tankbuch.App -f net10.0-android -c Release -o publish -p:TankbuchKeystore=C:\path\to\tankbuch.jks
+```
+
+The installable file is `publish/io.github.flatecoding.tankbuch-Signed.apk` (about 20 MB).
+Release builds target 64-bit ARM phones only; add `-p:RuntimeIdentifiers=android-x64` for the emulator.
+Copy the APK to the phone (USB, email, cloud) and open it; Android asks once to allow installing from that app.
+For an update, raise `ApplicationVersion` in `Tankbuch.App.csproj`, rebuild and install over the old version.
+
+### 2b. Build on GitHub (recommended)
+
+`.github/workflows/release.yml` builds a signed APK whenever a version tag is pushed and attaches it to a
+GitHub release. Add these secrets under *Settings → Secrets and variables → Actions*:
+
+| Secret | Value |
+|---|---|
+| `TANKBUCH_KEYSTORE_BASE64` | the key file as Base64, e.g. PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("tankbuch.jks")) \| Set-Clipboard` |
+| `TANKBUCH_KEYSTORE_PASSWORD` | the key password |
+| `TANKBUCH_GOOGLE_DRIVE_CLIENT_ID`, `TANKBUCH_ONEDRIVE_CLIENT_ID`, `TANKBUCH_DROPBOX_CLIENT_ID` | optional, see [Google Drive, OneDrive and Dropbox](#google-drive-onedrive-and-dropbox) |
+
+Then publish a version:
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The version name comes from the tag; the version code is derived from it (v1.2.3 → 10203), so every new tag must
+be higher than the previous one.
+
+### 3. Updates via Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps directly from GitHub releases.
+Install it on the phone (APK from its releases page), add the app with the URL
+`https://github.com/flatecoding/tankbuch` and install. Obtainium then reports new releases and installs them.
+
+Later options: [IzzyOnDroid](https://izzyondroid.org/docs/general/AppInclusionPolicy/) (an F-Droid repository that
+takes APKs from GitHub releases) or Google Play. A Play installation is signed with a different key, so switching
+from the APK to Play requires a reinstall – sync or export a backup first.
+
 ## Features
 
 | Area | Implementation |
@@ -119,7 +178,7 @@ Each provider requires an app registration whose **client ID** is compiled into 
 ID are simply not shown. Copy `src/Tankbuch.App/CloudClientIds.props.example` to `CloudClientIds.props` (ignored by
 Git) and fill in the IDs – or pass them on the command line, e.g. `dotnet build -p:TankbuchDropboxClientId=…`.
 
-The redirect URIs use the scheme `com.example.tankbuch` (= `ApplicationId`). If you change the `ApplicationId`,
+The redirect URIs use the scheme `io.github.flatecoding.tankbuch` (= `ApplicationId`). If you change the `ApplicationId`,
 also change `CloudStorageService.RedirectScheme` and the redirect URIs below.
 
 **Google Drive** – [Google Cloud Console](https://console.cloud.google.com/)
@@ -128,16 +187,16 @@ also change `CloudStorageService.RedirectScheme` and the redirect URIs below.
 2. *OAuth consent screen*: user type "External", add the scope `…/auth/drive.file`. While the app is in "Testing",
    add your Google accounts as test users – Google then expires the sign-in after 7 days; "In production" avoids
    this (`drive.file` is not a restricted scope, so no security assessment is needed).
-3. *Credentials → Create OAuth client ID → Android*: package name `com.example.tankbuch` and the SHA-1 of your
+3. *Credentials → Create OAuth client ID → Android*: package name `io.github.flatecoding.tankbuch` and the SHA-1 of your
    signing key (`keytool -list -v -keystore …`). Under *Advanced settings* enable **Custom URI scheme**
    (disabled by default for new clients).
-4. Redirect URI used by the app: `com.example.tankbuch:/oauth2redirect` → `TankbuchGoogleDriveClientId`.
+4. Redirect URI used by the app: `io.github.flatecoding.tankbuch:/oauth2redirect` → `TankbuchGoogleDriveClientId`.
 
 **OneDrive** – [Microsoft Entra admin center](https://entra.microsoft.com/) → *App registrations → New registration*
 
 1. Supported account types: "Accounts in any organizational directory and personal Microsoft accounts".
 2. *Authentication → Add a platform → Mobile and desktop applications*, custom redirect URI
-   `com.example.tankbuch://oauth2redirect`.
+   `io.github.flatecoding.tankbuch://oauth2redirect`.
 3. *API permissions*: Microsoft Graph (delegated) `Files.ReadWrite`, `User.Read`, `offline_access`.
 4. *Application (client) ID* → `TankbuchOneDriveClientId`.
 
@@ -146,7 +205,7 @@ also change `CloudStorageService.RedirectScheme` and the redirect URIs below.
 1. *Create app*: Scoped access, "Full Dropbox" (needed for shared folders; "App folder" also works if every device
    uses the same account).
 2. *Permissions*: `files.content.read`, `files.content.write`, `account_info.read` – click *Submit*.
-3. *Settings → OAuth 2 → Redirect URIs*: `com.example.tankbuch://oauth2redirect`; "Allow public clients (PKCE)"
+3. *Settings → OAuth 2 → Redirect URIs*: `io.github.flatecoding.tankbuch://oauth2redirect`; "Allow public clients (PKCE)"
    must be enabled.
 4. *App key* → `TankbuchDropboxClientId`. In development status, up to 500 users can sign in without a review.
 

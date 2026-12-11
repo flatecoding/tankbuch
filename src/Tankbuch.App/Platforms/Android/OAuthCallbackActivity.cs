@@ -7,7 +7,7 @@ namespace Tankbuch.App.Droid;
 
 /// <summary>
 /// Fängt den Rücksprung aus dem Browser nach der Anmeldung bei Google, Microsoft oder Dropbox ab
-/// (z. B. com.example.tankbuch://oauth2redirect?code=…) und reicht ihn an den WebAuthenticator weiter.
+/// (z. B. io.github.flatecoding.tankbuch://oauth2redirect?code=…) und reicht ihn an den WebAuthenticator weiter.
 /// </summary>
 [Activity(NoHistory = true, LaunchMode = LaunchMode.SingleTop, Exported = true)]
 [IntentFilter(
