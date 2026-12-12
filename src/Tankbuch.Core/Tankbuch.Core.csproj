@@ -11,9 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
-    <!-- Neuere native SQLite-Bundles (u. a. 16-KB-Pages für Android 15+) -->
-    <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
+    <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +22,9 @@
                       StronglyTypedNamespace="Tankbuch.Core.Resources"
                       StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs"
                       PublicClass="true" />
+    <!-- Die erzeugte Klasse auch beim Laden des Projekts bekannt machen: Sonst kennt die IDE sie nicht
+         und zeigt jeden Zugriff auf einen Text als Fehler an, obwohl der Build durchläuft -->
+    <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" Condition="'$(DesignTimeBuild)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup>
