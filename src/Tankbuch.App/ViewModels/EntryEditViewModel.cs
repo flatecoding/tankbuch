@@ -8,9 +8,15 @@ using Tankbuch.Core.Resources;
 namespace Tankbuch.App.ViewModels;
 
 /// <summary>
-/// Neuer oder bestehender Eintrag. Preis pro Einheit und Gesamtpreis rechnen sich gegenseitig aus –
-/// praktisch, wenn die Ladeabrechnung nur den Gesamtbetrag nennt. Ohne Preis wird der Eintrag als
-/// "Abrechnung offen" gespeichert und kann später ergänzt werden.
+/// Neuer oder bestehender Eintrag – gleiche Regeln für Tanken und Laden:
+/// <list type="bullet">
+///   <item>Der Gesamtpreis wird aus Menge × Preis vorgeschlagen, solange er nicht von Hand überschrieben wurde.</item>
+///   <item>Ein überschriebener Gesamtpreis bleibt stehen und ändert den Preis pro Einheit nicht
+///         (Ladeabrechnung 41,537 kWh × 0,40 € = 16,61 €, bezahlt 16,53 €). Feld leeren = wieder Vorschlag.</item>
+///   <item>Gespeichert wird immer der Gesamtpreis. Ist nur er bekannt, wird der Preis pro Einheit daraus abgeleitet.</item>
+/// </list>
+/// "Abrechnung offen" ist ein eigener Schalter (beim E-Auto für neue Einträge vorbelegt): Dann wird kein
+/// Gesamtpreis gespeichert, ein schon bekannter Preis pro Einheit aber schon. Nachtragen = Schalter aus, Betrag rein.
 /// </summary>
 public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 {
@@ -20,6 +26,9 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     private Vehicle? _vehicle;
     private int? _previousOdometer;
     private bool _suppressPriceSync;
+
+    /// <summary>true, sobald der Gesamtpreis von Hand eingegeben wurde – dann kein automatischer Vorschlag mehr.</summary>
+    private bool _totalIsManual;
 
     [ObservableProperty]
     private string _title = AppResources.EntryNewTitle;
@@ -56,6 +65,13 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 
     [ObservableProperty]
     private string _fullLabel = AppResources.EntryFullRefuel;
+
+    [ObservableProperty]
+    private string _totalDeviationHint = string.Empty;
+
+    /// <summary>Abrechnung steht noch aus → Gesamtpreis ausgeblendet und als null gespeichert.</summary>
+    [ObservableProperty]
+    private bool _isBillingOpen;
 
     public EntryEditViewModel(DatabaseProvider databases, SyncCoordinator sync)
     {
@@ -105,10 +121,17 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             PricePerUnitText = existing.PricePerUnit is { } p ? Format.Input(p, 4) : string.Empty;
             TotalPriceText = existing.TotalPrice is { } t ? Format.Input(t, 2) : string.Empty;
             _suppressPriceSync = false;
+
+            // Weicht der gespeicherte Betrag vom Vorschlag ab, wurde er von Hand eingetragen und bleibt stehen.
+            _totalIsManual = existing.TotalPrice is { } stored
+                && (existing.PricePerUnit is not { } unitPrice || Math.Abs(stored - FuelEntry.CalculateTotal(existing.Amount, unitPrice)) >= 0.005);
+            IsBillingOpen = existing.IsPricePending;
         }
         else
         {
             _entry = new FuelEntry { VehicleId = vehicleId };
+            // Beim Laden kommt die Abrechnung meist später, beim Tanken ist der Betrag sofort bekannt.
+            IsBillingOpen = _vehicle.EnergyType.IsElectric();
             Title = _vehicle.EnergyType.IsElectric() ? AppResources.EntryAddChargeTitle : AppResources.EntryAddRefuelTitle;
         }
 
@@ -119,6 +142,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             : others.Where(x => x.OdometerKm < existing.OdometerKm || (x.OdometerKm == existing.OdometerKm && x.Date < existing.Date)).ToList();
         _previousOdometer = before.Count == 0 ? null : before.Max(x => x.OdometerKm);
         UpdateDistanceHint();
+        UpdateDeviationHint();
     }
 
     partial void OnOdometerTextChanged(string value) => UpdateDistanceHint();
@@ -129,53 +153,72 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 
     partial void OnTotalPriceTextChanged(string value)
     {
-        if (_suppressPriceSync)
+        if (!_suppressPriceSync)
         {
-            return;
+            // Von Hand eingetragen → ab jetzt kein Vorschlag mehr. Feld geleert → Vorschlag wieder aktiv.
+            _totalIsManual = !string.IsNullOrWhiteSpace(value);
+            if (!_totalIsManual)
+            {
+                RecalculateTotal();
+            }
         }
 
-        // Gesamtpreis eingegeben → Preis pro Einheit ausrechnen
-        if (Format.TryParseDecimal(value, out var total) && Format.TryParseDecimal(AmountText, out var amount) && amount > 0)
-        {
-            SetPriceTexts(Format.Input(Math.Round(total / amount, 4), 4), null);
-        }
+        UpdateDeviationHint();
     }
 
+    partial void OnIsBillingOpenChanged(bool value)
+    {
+        // Schalter aus → Vorschlag einsetzen (falls nicht schon von Hand ein Betrag drinsteht).
+        if (!value)
+        {
+            RecalculateTotal();
+        }
+
+        UpdateDeviationHint();
+    }
+
+    /// <summary>Schlägt den Gesamtpreis aus Menge × Preis vor – nur solange er nicht von Hand eingegeben wurde.</summary>
     private void RecalculateTotal()
     {
-        if (_suppressPriceSync)
+        UpdateDeviationHint();
+        if (_suppressPriceSync || _totalIsManual)
         {
             return;
         }
 
-        if (Format.TryParseDecimal(PricePerUnitText, out var price) && Format.TryParseDecimal(AmountText, out var amount))
-        {
-            SetPriceTexts(null, Format.Input(Math.Round(price * amount, 2), 2));
-        }
-        else if (string.IsNullOrWhiteSpace(PricePerUnitText))
-        {
-            SetPriceTexts(null, string.Empty);
-        }
-    }
+        var suggestion = Format.TryParseDecimal(PricePerUnitText, out var price) && Format.TryParseDecimal(AmountText, out var amount)
+            ? Format.Input(FuelEntry.CalculateTotal(amount, price), 2)
+            : string.Empty;
 
-    private void SetPriceTexts(string? perUnit, string? total)
-    {
         _suppressPriceSync = true;
         try
         {
-            if (perUnit is not null)
-            {
-                PricePerUnitText = perUnit;
-            }
-
-            if (total is not null)
-            {
-                TotalPriceText = total;
-            }
+            TotalPriceText = suggestion;
         }
         finally
         {
             _suppressPriceSync = false;
+        }
+
+        UpdateDeviationHint();
+    }
+
+    /// <summary>Zeigt an, wenn der Gesamtpreis von Menge × Preis abweicht (z. B. Ladeabrechnung, Tankrabatt).</summary>
+    private void UpdateDeviationHint()
+    {
+        TotalDeviationHint = string.Empty;
+        if (IsBillingOpen
+            || !Format.TryParseDecimal(AmountText, out var amount)
+            || !Format.TryParseDecimal(PricePerUnitText, out var price)
+            || !Format.TryParseDecimal(TotalPriceText, out var total))
+        {
+            return;
+        }
+
+        var deviation = Math.Round(total - FuelEntry.CalculateTotal(amount, price), 2);
+        if (Math.Abs(deviation) >= 0.01)
+        {
+            TotalDeviationHint = AppResources.EntryTotalDeviation.Fmt((deviation > 0 ? "+" : "−") + Format.Money(Math.Abs(deviation)));
         }
     }
 
@@ -233,6 +276,31 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             price = p;
         }
 
+        double? total = null;
+        if (!IsBillingOpen && !string.IsNullOrWhiteSpace(TotalPriceText))
+        {
+            if (!Format.TryParseDecimal(TotalPriceText, out var t) || t < 0)
+            {
+                await Dialogs.InfoAsync(AppResources.EntryPriceTitle, AppResources.EntryPriceInvalid);
+                return;
+            }
+
+            total = Math.Round(t, 2);
+        }
+
+        if (!IsBillingOpen)
+        {
+            // Gesamtpreis wird immer gespeichert: fehlt er, aus Menge × Preis; fehlt der Preis, aus dem Gesamtpreis.
+            total ??= price is { } unitPrice ? FuelEntry.CalculateTotal(amount, unitPrice) : null;
+            price ??= total is { } paid ? Math.Round(paid / amount, 4) : null;
+
+            if (total is null)
+            {
+                await Dialogs.InfoAsync(AppResources.EntryPriceTitle, AppResources.EntryTotalMissing);
+                return;
+            }
+        }
+
         if (_previousOdometer is { } prev && odometer < prev)
         {
             var go = await Dialogs.ConfirmAsync(
@@ -249,6 +317,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         _entry.OdometerKm = odometer;
         _entry.Amount = amount;
         _entry.PricePerUnit = price;
+        _entry.TotalPrice = total;
         _entry.IsFull = IsFull;
         _entry.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
 

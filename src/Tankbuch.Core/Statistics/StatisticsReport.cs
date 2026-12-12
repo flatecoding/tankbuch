@@ -128,7 +128,7 @@ public static class StatisticsCalculator
         }
 
         var distances = stats.Where(s => s.DistanceSincePreviousKm is > 0).Select(s => s.DistanceSincePreviousKm!.Value).ToList();
-        var priced = stats.Where(s => s.Entry.PricePerUnit is not null).ToList();
+        var priced = stats.Where(s => s.Entry.TotalPrice is not null).ToList();
         var pricedAmount = priced.Sum(s => s.Entry.Amount);
         var totalCost = priced.Sum(s => s.Entry.TotalPrice!.Value);
         var (consumption, costPer100) = WeightedAverages(stats);

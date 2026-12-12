@@ -272,13 +272,25 @@
     <value>z. B. 42,37</value>
   </data>
   <data name="EntryPricePerUnit" xml:space="preserve">
-    <value>Preis pro {0} ({1}) – leer lassen, wenn noch offen</value>
+    <value>Preis pro {0} ({1})</value>
   </data>
   <data name="EntryPricePlaceholder" xml:space="preserve">
     <value>z. B. 1,739</value>
   </data>
   <data name="EntryTotalPrice" xml:space="preserve">
-    <value>Gesamtpreis ({0}) – rechnet den Preis pro Einheit aus</value>
+    <value>Gesamtpreis ({0}) – Vorschlag aus Menge × Preis, überschreibbar</value>
+  </data>
+  <data name="EntryTotalDeviation" xml:space="preserve">
+    <value>Abweichung zu Menge × Preis: {0}</value>
+  </data>
+  <data name="EntryBillingOpen" xml:space="preserve">
+    <value>Abrechnung offen</value>
+  </data>
+  <data name="EntryBillingOpenHint" xml:space="preserve">
+    <value>Der Gesamtbetrag wird nachgetragen, wenn die Abrechnung da ist. Ein bekannter Preis pro Einheit kann schon eingetragen werden.</value>
+  </data>
+  <data name="EntryTotalMissing" xml:space="preserve">
+    <value>Bitte den Gesamtpreis eintragen oder „Abrechnung offen“ einschalten.</value>
   </data>
   <data name="EntryTotalPricePlaceholder" xml:space="preserve">
     <value>z. B. 73,68</value>

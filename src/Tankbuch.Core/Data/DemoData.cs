@@ -77,6 +77,7 @@ public static class DemoData
                 OdometerKm = odometer,
                 Amount = Math.Round(amount, 2),
                 PricePerUnit = Math.Round(price, 3),
+                TotalPrice = FuelEntry.CalculateTotal(Math.Round(amount, 2), Math.Round(price, 3)),
                 IsFull = !partial,
                 Notes = holiday ? Strings.DemoNoteHoliday : (partial ? Strings.DemoNoteToppedUp : null),
             };
@@ -116,6 +117,7 @@ public static class DemoData
                 OdometerKm = odometer,
                 Amount = Math.Round(amount, 2),
                 PricePerUnit = price,
+                TotalPrice = FuelEntry.CalculateTotal(Math.Round(amount, 2), price),
                 IsFull = !partial,
                 Notes = fastCharger ? Strings.DemoNoteFastCharger : (partial ? Strings.DemoNoteTopUpCharge : Strings.DemoNoteWallbox),
             };
@@ -130,6 +132,7 @@ public static class DemoData
         foreach (var pending in fastChargerEntries.TakeLast(2))
         {
             pending.PricePerUnit = null;
+            pending.TotalPrice = null;
         }
 
         return entries;

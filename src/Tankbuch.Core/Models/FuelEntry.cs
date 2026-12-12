@@ -28,6 +28,14 @@ public class FuelEntry : ISyncEntity
     public double? PricePerUnit { get; set; }
 
     /// <summary>
+    /// Tatsächlich bezahlter Gesamtbetrag – wird immer gespeichert, nicht aus Menge × Preis berechnet.
+    /// Beim Erfassen schlägt die App Menge × Preis vor, der Betrag kann aber überschrieben werden
+    /// (z. B. Ladeabrechnung: 41,537 kWh × 0,40 € = 16,61 €, bezahlt 16,53 €; oder Tankrabatt).
+    /// <c>null</c> = Abrechnung steht noch aus.
+    /// </summary>
+    public double? TotalPrice { get; set; }
+
+    /// <summary>
     /// Vollgetankt / vollgeladen. Nur zwischen zwei "vollen" Einträgen lässt sich der Verbrauch
     /// exakt berechnen; Teilbetankungen werden dem nächsten vollen Eintrag zugerechnet.
     /// </summary>
@@ -40,8 +48,9 @@ public class FuelEntry : ISyncEntity
     public bool IsDeleted { get; set; }
 
     [Ignore]
-    public bool IsPricePending => PricePerUnit is null;
+    public bool IsPricePending => TotalPrice is null;
 
-    [Ignore]
-    public double? TotalPrice => PricePerUnit is { } price ? Math.Round(Amount * price, 2) : null;
+    /// <summary>Vorschlag für den Gesamtbetrag: Menge × Preis, auf Cent gerundet.</summary>
+    public static double CalculateTotal(double amount, double pricePerUnit) =>
+        Math.Round(amount * pricePerUnit, 2, MidpointRounding.AwayFromZero);
 }

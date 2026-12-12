@@ -280,15 +280,28 @@
     <value>e.g. 42.37</value>
   </data>
   <data name="EntryPricePerUnit" xml:space="preserve">
-    <value>Price per {0} ({1}) – leave empty if not known yet</value>
+    <value>Price per {0} ({1})</value>
     <comment>{0} = Einheit (l oder kWh), {1} = Währungssymbol</comment>
   </data>
   <data name="EntryPricePlaceholder" xml:space="preserve">
     <value>e.g. 1.739</value>
   </data>
   <data name="EntryTotalPrice" xml:space="preserve">
-    <value>Total price ({0}) – calculates the price per unit</value>
+    <value>Total price ({0}) – suggested from amount × price, can be overwritten</value>
     <comment>{0} = Währungssymbol</comment>
+  </data>
+  <data name="EntryTotalDeviation" xml:space="preserve">
+    <value>Differs from amount × price by {0}</value>
+    <comment>{0} = Betrag mit Vorzeichen</comment>
+  </data>
+  <data name="EntryBillingOpen" xml:space="preserve">
+    <value>Billing pending</value>
+  </data>
+  <data name="EntryBillingOpenHint" xml:space="preserve">
+    <value>The total is added later when the bill arrives. A known price per unit can already be entered.</value>
+  </data>
+  <data name="EntryTotalMissing" xml:space="preserve">
+    <value>Please enter the total price or switch on "Billing pending".</value>
   </data>
   <data name="EntryTotalPricePlaceholder" xml:space="preserve">
     <value>e.g. 73.68</value>

@@ -8,7 +8,11 @@ public sealed class StatisticsReportTests
     private static readonly DateTime Today = new(2026, 12, 11);
 
     private static FuelEntry Entry(DateTime date, int km, double amount, double? price, bool full = true) =>
-        new() { VehicleId = "v", Date = date, OdometerKm = km, Amount = amount, PricePerUnit = price, IsFull = full };
+        new()
+        {
+            VehicleId = "v", Date = date, OdometerKm = km, Amount = amount, PricePerUnit = price, IsFull = full,
+            TotalPrice = price is { } p ? FuelEntry.CalculateTotal(amount, p) : null,
+        };
 
     private static List<EntryStatistics> Sample() => FuelStatistics.Calculate(
     [
@@ -94,8 +98,8 @@ public sealed class CustomPeriodTests
     {
         var stats = FuelStatistics.Calculate(
         [
-            new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 10, 30), OdometerKm = 1000, Amount = 40, PricePerUnit = 1.7 },
-            new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 11, 14), OdometerKm = 1600, Amount = 36, PricePerUnit = 1.8 },
+            new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 10, 30), OdometerKm = 1000, Amount = 40, PricePerUnit = 1.7, TotalPrice = 68.0 },
+            new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 11, 14), OdometerKm = 1600, Amount = 36, PricePerUnit = 1.8, TotalPrice = 64.8 },
         ]);
         var period = new StatisticsPeriod(new DateTime(2026, 11, 1), new DateTime(2026, 11, 30));
 

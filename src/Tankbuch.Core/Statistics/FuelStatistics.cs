@@ -119,7 +119,7 @@ public static class FuelStatistics
             }
         }
 
-        var priced = entries.Where(e => e.PricePerUnit is not null).ToList();
+        var priced = entries.Where(e => e.TotalPrice is not null).ToList();
         var pricedAmount = priced.Sum(e => e.Amount);
         var pricedCost = priced.Sum(e => e.TotalPrice!.Value);
 

@@ -26,8 +26,19 @@
             <Label Text="{Binding PriceLabel}" Style="{StaticResource FieldLabel}" />
             <Entry Text="{Binding PricePerUnitText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryPricePlaceholder}" />
 
-            <Label Text="{Binding TotalPriceLabel}" Style="{StaticResource FieldLabel}" />
-            <Entry Text="{Binding TotalPriceText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryTotalPricePlaceholder}" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                <Label Text="{x:Static res:AppResources.EntryBillingOpen}" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding IsBillingOpen}" />
+            </Grid>
+            <Label Text="{x:Static res:AppResources.EntryBillingOpenHint}" Style="{StaticResource Muted}"
+                   IsVisible="{Binding IsBillingOpen}" />
+
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding IsBillingOpen, Converter={StaticResource InvertedBool}}">
+                <Label Text="{Binding TotalPriceLabel}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding TotalPriceText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryTotalPricePlaceholder}" />
+                <Label Text="{Binding TotalDeviationHint}" Style="{StaticResource Muted}"
+                       IsVisible="{Binding TotalDeviationHint, Converter={StaticResource NotEmpty}}" />
+            </VerticalStackLayout>
 
             <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
                 <Label Text="{Binding FullLabel}" VerticalOptions="Center" />

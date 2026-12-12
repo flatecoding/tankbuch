@@ -11,6 +11,7 @@ public class FuelStatisticsTests
         OdometerKm = km,
         Amount = amount,
         PricePerUnit = price,
+        TotalPrice = price is { } p ? FuelEntry.CalculateTotal(amount, p) : null,
         IsFull = full,
         Date = new DateTime(2026, 1, day),
     };
