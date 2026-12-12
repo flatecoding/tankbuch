@@ -33,6 +33,16 @@ public static class FuelStatistics
     public static List<FuelEntry> SortChronologically(IEnumerable<FuelEntry> entries) =>
         entries.OrderBy(e => e.OdometerKm).ThenBy(e => e.Date).ThenBy(e => e.UpdatedAtUnixMs).ToList();
 
+    /// <summary>
+    /// Höchster Kilometerstand vor einem Eintrag an diesem Datum, <c>null</c> ohne früheren Eintrag.
+    /// Vom selben Tag zählen nur Stände bis <paramref name="odometerKm"/> (höhere gelten als später);
+    /// ohne Angabe zählen alle.
+    /// </summary>
+    public static int? PreviousOdometer(IEnumerable<FuelEntry> others, DateTime date, int? odometerKm) =>
+        others.Where(e => e.Date.Date < date.Date
+                || (e.Date.Date == date.Date && (odometerKm is null || e.OdometerKm <= odometerKm)))
+            .Max(e => (int?)e.OdometerKm);
+
     /// <summary>Berechnet für jeden Eintrag Distanz, Verbrauch und Kosten. Ergebnis ist aufsteigend sortiert.</summary>
     public static List<EntryStatistics> Calculate(IEnumerable<FuelEntry> entries)
     {

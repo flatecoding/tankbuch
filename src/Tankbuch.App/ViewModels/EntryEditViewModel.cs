@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tankbuch.App.Services;
+using Tankbuch.Core;
 using Tankbuch.Core.Models;
+using Tankbuch.Core.Statistics;
 using Tankbuch.App.Resources.Strings;
 using Tankbuch.Core.Resources;
 
@@ -24,7 +26,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     private readonly SyncCoordinator _sync;
     private FuelEntry _entry = new();
     private Vehicle? _vehicle;
-    private int? _previousOdometer;
+    private List<FuelEntry> _others = [];
     private bool _suppressPriceSync;
 
     /// <summary>true, sobald der Gesamtpreis von Hand eingegeben wurde – dann kein automatischer Vorschlag mehr.</summary>
@@ -35,6 +37,12 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 
     [ObservableProperty]
     private DateTime? _date = DateTime.Today; // DatePicker.Date ist ab .NET 10 nullable
+
+    /// <summary>Von Hand tippbares Datum, gleichwertig zum Kalender (praktisch beim Nachtragen alter Belege).</summary>
+    [ObservableProperty]
+    private string _dateText = Format.ShortDate(DateTime.Today);
+
+    private bool _typingDate;
 
     [ObservableProperty]
     private string _odometerText = string.Empty;
@@ -135,15 +143,58 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             Title = _vehicle.EnergyType.IsElectric() ? AppResources.EntryAddChargeTitle : AppResources.EntryAddRefuelTitle;
         }
 
-        // Letzten Kilometerstand vor diesem Eintrag ermitteln (für Hinweis und Plausibilitätsprüfung).
-        var others = (await db.GetEntriesAsync(vehicleId)).Where(x => x.Id != _entry.Id).ToList();
-        var before = existing is null
-            ? others
-            : others.Where(x => x.OdometerKm < existing.OdometerKm || (x.OdometerKm == existing.OdometerKm && x.Date < existing.Date)).ToList();
-        _previousOdometer = before.Count == 0 ? null : before.Max(x => x.OdometerKm);
+        // Für Hinweis und Plausibilitätsprüfung beim Kilometerstand.
+        _others = (await db.GetEntriesAsync(vehicleId)).Where(x => x.Id != _entry.Id).ToList();
         UpdateDistanceHint();
         UpdateDeviationHint();
     }
+
+    partial void OnDateChanged(DateTime? value)
+    {
+        // Im Kalender gewählt → Textfeld nachziehen. Beim Tippen den Text nicht anfassen.
+        if (!_typingDate && value is { } date)
+        {
+            DateText = Format.ShortDate(date);
+        }
+
+        UpdateDistanceHint();
+    }
+
+    partial void OnDateTextChanged(string value)
+    {
+        if (!TryReadDate(value, out var date))
+        {
+            return;
+        }
+
+        _typingDate = true;
+        try
+        {
+            Date = date;
+        }
+        finally
+        {
+            _typingDate = false;
+        }
+    }
+
+    /// <summary>Nach dem Tippen einheitlich anzeigen ("1501" → "15.01.2026"). Ungültiges bleibt zum Korrigieren stehen.</summary>
+    public void NormalizeDateText()
+    {
+        if (TryReadDate(DateText, out var date))
+        {
+            DateText = Format.ShortDate(date);
+        }
+    }
+
+    /// <summary>
+    /// Vor dem Öffnen des Kalenders: Text auf das Datum setzen, das der Kalender zeigt. Sonst bliebe eine
+    /// ungültige Eingabe stehen, wenn dort dasselbe Datum bestätigt wird.
+    /// </summary>
+    public void ResetDateText() => DateText = Format.ShortDate(Date ?? DateTime.Today);
+
+    private static bool TryReadDate(string text, out DateTime date) =>
+        DateInput.TryParse(text, Format.Culture, DateTime.Today, out date);
 
     partial void OnOdometerTextChanged(string value) => UpdateDistanceHint();
 
@@ -222,9 +273,13 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         }
     }
 
+    /// <summary>Letzter Kilometerstand vor dem gewählten Datum – wichtig beim Nachtragen alter Belege.</summary>
+    private int? PreviousOdometer() => FuelStatistics.PreviousOdometer(
+        _others, Date ?? DateTime.Today, Format.TryParseKm(OdometerText, out var km) ? km : null);
+
     private void UpdateDistanceHint()
     {
-        if (_previousOdometer is not { } prev)
+        if (PreviousOdometer() is not { } prev)
         {
             DistanceHint = AppResources.EntryFirstForVehicle;
             return;
@@ -249,6 +304,13 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     {
         if (_vehicle is null)
         {
+            return;
+        }
+
+        // Sonst würde stillschweigend das zuletzt gültige Datum gespeichert.
+        if (!TryReadDate(DateText, out _))
+        {
+            await Dialogs.InfoAsync(AppResources.EntryDate, AppResources.EntryDateInvalid);
             return;
         }
 
@@ -301,7 +363,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             }
         }
 
-        if (_previousOdometer is { } prev && odometer < prev)
+        if (PreviousOdometer() is { } prev && odometer < prev)
         {
             var go = await Dialogs.ConfirmAsync(
                 AppResources.EntryCheckOdometerTitle,

@@ -264,6 +264,15 @@
   <data name="EntryDate" xml:space="preserve">
     <value>Date</value>
   </data>
+  <data name="EntryDatePlaceholder" xml:space="preserve">
+    <value>e.g. 1/15/2026</value>
+  </data>
+  <data name="EntryDateCalendar" xml:space="preserve">
+    <value>Open calendar</value>
+  </data>
+  <data name="EntryDateInvalid" xml:space="preserve">
+    <value>Please enter a valid date.</value>
+  </data>
   <data name="EntryOdometer" xml:space="preserve">
     <value>Total odometer (km)</value>
   </data>
@@ -322,7 +331,7 @@
     <value>Delete entry</value>
   </data>
   <data name="EntryFirstForVehicle" xml:space="preserve">
-    <value>First entry for this vehicle.</value>
+    <value>No earlier entry for this vehicle.</value>
   </data>
   <data name="EntryDistanceHintRefuel" xml:space="preserve">
     <value>{0} since the last refuel (previously {1})</value>

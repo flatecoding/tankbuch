@@ -14,7 +14,15 @@
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="2">
             <Label Text="{x:Static res:AppResources.EntryDate}" Style="{StaticResource FieldLabel}" />
-            <DatePicker Date="{Binding Date}" Format="d" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Entry Text="{Binding DateText}" Keyboard="Telephone"
+                       Placeholder="{x:Static res:AppResources.EntryDatePlaceholder}"
+                       Focused="OnDateFocused" Unfocused="OnDateUnfocused" />
+                <Button Grid.Column="1" Text="📅" Clicked="OnCalendarClicked" BackgroundColor="Transparent"
+                        SemanticProperties.Description="{x:Static res:AppResources.EntryDateCalendar}" />
+                <!-- Nur der Kalenderdialog, geöffnet über den Knopf; das sichtbare Feld ist das Textfeld. -->
+                <DatePicker x:Name="CalendarPicker" Date="{Binding Date}" IsVisible="False" />
+            </Grid>
 
             <Label Text="{x:Static res:AppResources.EntryOdometer}" Style="{StaticResource FieldLabel}" />
             <Entry Text="{Binding OdometerText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryOdometerPlaceholder}" />

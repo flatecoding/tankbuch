@@ -256,6 +256,15 @@
   <data name="EntryDate" xml:space="preserve">
     <value>Datum</value>
   </data>
+  <data name="EntryDatePlaceholder" xml:space="preserve">
+    <value>z. B. 15.01. oder 150126</value>
+  </data>
+  <data name="EntryDateCalendar" xml:space="preserve">
+    <value>Kalender öffnen</value>
+  </data>
+  <data name="EntryDateInvalid" xml:space="preserve">
+    <value>Bitte ein gültiges Datum eingeben.</value>
+  </data>
   <data name="EntryOdometer" xml:space="preserve">
     <value>Kilometerstand gesamt</value>
   </data>
@@ -311,7 +320,7 @@
     <value>Eintrag löschen</value>
   </data>
   <data name="EntryFirstForVehicle" xml:space="preserve">
-    <value>Erster Eintrag für dieses Fahrzeug.</value>
+    <value>Kein früherer Eintrag für dieses Fahrzeug.</value>
   </data>
   <data name="EntryDistanceHintRefuel" xml:space="preserve">
     <value>{0} seit dem letzten Tanken (vorher {1})</value>
