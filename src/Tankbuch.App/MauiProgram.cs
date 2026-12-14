@@ -14,6 +14,8 @@ public static class MauiProgram
 #if ANDROID
         // Statusleiste im Design der Titelleiste färben (siehe TankbuchShellRenderer)
         builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<Shell, Droid.TankbuchShellRenderer>());
+        // Zahlenfelder: Komma und Punkt als Dezimaltrenner (siehe DecimalEntryKeys)
+        Droid.DecimalEntryKeys.Register();
 #endif
 
         // Ein gemeinsamer HttpClient. SocketsHttpHandler statt des Android-Standard-Handlers,
