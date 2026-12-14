@@ -79,8 +79,12 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private string _totalDeviationHint = string.Empty;
 
-    /// <summary>Abrechnung steht noch aus → Gesamtpreis ausgeblendet und als null gespeichert.</summary>
+    /// <summary>
+    /// Abrechnung steht noch aus → Gesamtpreis ausgeblendet und als null gespeichert.
+    /// Beim E-Auto darf dann auch die Menge fehlen: Die genauen kWh stehen oft erst auf der Abrechnung.
+    /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AmountLabel))]
     private bool _isBillingOpen;
 
     /// <summary>Kostenlos geladen → keine Preise, Gesamtpreis 0 €, Menge optional.</summary>
@@ -98,9 +102,14 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         _sync = sync;
     }
 
+    /// <summary>Beim E-Auto ist die Menge optional, wenn kostenlos geladen oder die Abrechnung noch offen ist.</summary>
+    private bool IsAmountOptional => CanBeFree && (IsFree || IsBillingOpen);
+
     public string AmountLabel => Unit == "kWh"
-        ? (IsFree ? AppResources.EntryAmountChargeOptional : AppResources.EntryAmountCharge)
+        ? (IsAmountOptional ? AppResources.EntryAmountChargeOptional : AppResources.EntryAmountCharge)
         : AppResources.EntryAmountFuel;
+
+    public string BillingOpenHint => CanBeFree ? AppResources.EntryBillingOpenHintCharge : AppResources.EntryBillingOpenHint;
 
     public string PriceLabel => AppResources.EntryPricePerUnit.Fmt(Unit, Format.CurrencySymbol);
 
@@ -126,6 +135,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         FullLabel = _vehicle.EnergyType.IsElectric() ? AppResources.EntryFullCharge : AppResources.EntryFullRefuel;
         CanBeFree = _vehicle.EnergyType.IsElectric();
         OnPropertyChanged(nameof(AmountLabel));
+        OnPropertyChanged(nameof(BillingOpenHint));
         OnPropertyChanged(nameof(PriceLabel));
 
         var existing = entryId is null ? null : await db.GetEntryAsync(entryId);
@@ -340,10 +350,10 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             return;
         }
 
-        // Kostenlos geladen: Menge darf fehlen. Wenn angegeben, muss sie gültig sein.
+        // E-Auto kostenlos geladen oder Abrechnung offen: Menge darf fehlen. Wenn angegeben, muss sie gültig sein.
         var isFree = CanBeFree && IsFree;
         double? amount = null;
-        if (!isFree || !string.IsNullOrWhiteSpace(AmountText))
+        if (!IsAmountOptional || !string.IsNullOrWhiteSpace(AmountText))
         {
             if (!Format.TryParseDecimal(AmountText, out var a) || a <= 0)
             {
@@ -385,7 +395,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         else if (!IsBillingOpen)
         {
             // Gesamtpreis wird immer gespeichert: fehlt er, aus Menge × Preis; fehlt der Preis, aus dem Gesamtpreis.
-            // Hier ist die Menge immer bekannt (nur kostenlose Einträge dürfen ohne Menge sein).
+            // Hier ist die Menge immer bekannt (fehlen darf sie nur bei kostenlos oder offener Abrechnung).
             var knownAmount = amount!.Value;
             total ??= price is { } unitPrice ? FuelEntry.CalculateTotal(knownAmount, unitPrice) : null;
             price ??= total is { } paid ? Math.Round(paid / knownAmount, 4) : null;

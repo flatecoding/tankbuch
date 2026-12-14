@@ -835,4 +835,7 @@ Profile name:</value>
   <data name="StatsFreeCount" xml:space="preserve">
     <value>Free charges</value>
   </data>
+  <data name="EntryBillingOpenHintCharge" xml:space="preserve">
+    <value>The total and the kWh are added later when the bill arrives. A known price per kWh can already be entered.</value>
+  </data>
 </root>

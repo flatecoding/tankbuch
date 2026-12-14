@@ -20,7 +20,7 @@ public class FuelEntry : ISyncEntity
 
     /// <summary>
     /// Getankte Liter bzw. geladene kWh. <c>null</c> = Menge unbekannt
-    /// (z. B. kostenlos bei Familie oder Freunden geladen, ohne Anzeige der kWh).
+    /// (z. B. kostenlos bei Familie oder Freunden geladen, oder die kWh kommen erst mit der Abrechnung).
     /// </summary>
     public double? Amount { get; set; }
 

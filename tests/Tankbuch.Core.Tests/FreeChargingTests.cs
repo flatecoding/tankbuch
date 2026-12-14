@@ -76,6 +76,26 @@ public sealed class FreeChargingTests : IDisposable
     }
 
     [Fact]
+    public void Pending_bill_without_amount_is_pending_and_unknown()
+    {
+        // kWh und Betrag kommen erst mit der Abrechnung
+        var pending = new FuelEntry { VehicleId = "v", OdometerKm = 1200 };
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), pending, Paid(1500, 45, 0.40)]);
+
+        Assert.True(pending.IsPricePending);
+        Assert.Null(stats[1].ConsumptionPer100Km);
+        Assert.Null(stats[1].CostPer100Km);
+        Assert.Equal(15.0, stats[2].ConsumptionPer100Km!.Value, 3);
+
+        var totals = FuelStatistics.CalculateTotals(stats);
+        Assert.Equal(1, totals.PendingPriceCount);
+        Assert.Equal(1, totals.UnknownAmountCount);
+        Assert.Equal(0, totals.FreeCount);
+        Assert.Equal(15.0, totals.AverageConsumptionPer100Km!.Value, 3);
+        Assert.Equal(18.0 / 300 * 100, totals.AverageCostPer100Km!.Value, 3); // nur der vollständige Abschnitt
+    }
+
+    [Fact]
     public void Report_counts_free_and_unknown_amount()
     {
         var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200), Paid(1500, 45, 0.40)]);

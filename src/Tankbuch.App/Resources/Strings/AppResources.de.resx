@@ -810,4 +810,7 @@ Name des Profils:</value>
   <data name="StatsFreeCount" xml:space="preserve">
     <value>Kostenlose Ladungen</value>
   </data>
+  <data name="EntryBillingOpenHintCharge" xml:space="preserve">
+    <value>Gesamtbetrag und kWh werden nachgetragen, wenn die Abrechnung da ist. Ein bekannter Preis pro kWh kann schon eingetragen werden.</value>
+  </data>
 </root>

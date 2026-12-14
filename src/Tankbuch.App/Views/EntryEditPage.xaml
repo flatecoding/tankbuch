@@ -50,7 +50,7 @@
                     <Label Text="{x:Static res:AppResources.EntryBillingOpen}" VerticalOptions="Center" />
                     <Switch Grid.Column="1" IsToggled="{Binding IsBillingOpen}" />
                 </Grid>
-                <Label Text="{x:Static res:AppResources.EntryBillingOpenHint}" Style="{StaticResource Muted}"
+                <Label Text="{Binding BillingOpenHint}" Style="{StaticResource Muted}"
                        IsVisible="{Binding IsBillingOpen}" />
 
                 <VerticalStackLayout Spacing="2" IsVisible="{Binding IsBillingOpen, Converter={StaticResource InvertedBool}}">
