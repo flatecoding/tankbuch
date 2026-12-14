@@ -110,17 +110,33 @@ public static class DemoData
             var amount = distance * consumption / 100.0 * (partial ? random.Next(50, 80) / 100.0 : 1);
             var price = fastCharger ? 0.59 + random.Next(0, 10) / 100.0 : 0.31 + random.Next(0, 4) / 100.0;
 
-            var entry = new FuelEntry
-            {
-                VehicleId = vehicleId,
-                Date = date,
-                OdometerKm = odometer,
-                Amount = Math.Round(amount, 2),
-                PricePerUnit = price,
-                TotalPrice = FuelEntry.CalculateTotal(Math.Round(amount, 2), price),
-                IsFull = !partial,
-                Notes = fastCharger ? Strings.DemoNoteFastCharger : (partial ? Strings.DemoNoteTopUpCharge : Strings.DemoNoteWallbox),
-            };
+            // Ab und zu kostenlos bei der Familie geladen – ohne kWh-Angabe.
+            // Fester Rhythmus statt Zufall, damit die übrigen Demowerte unverändert bleiben.
+            var free = !fastCharger && entries.Count % 9 == 5;
+
+            var entry = free
+                ? new FuelEntry
+                {
+                    VehicleId = vehicleId,
+                    Date = date,
+                    OdometerKm = odometer,
+                    Amount = null,
+                    IsFree = true,
+                    TotalPrice = 0,
+                    IsFull = !partial,
+                    Notes = Strings.DemoNoteFamily,
+                }
+                : new FuelEntry
+                {
+                    VehicleId = vehicleId,
+                    Date = date,
+                    OdometerKm = odometer,
+                    Amount = Math.Round(amount, 2),
+                    PricePerUnit = price,
+                    TotalPrice = FuelEntry.CalculateTotal(Math.Round(amount, 2), price),
+                    IsFull = !partial,
+                    Notes = fastCharger ? Strings.DemoNoteFastCharger : (partial ? Strings.DemoNoteTopUpCharge : Strings.DemoNoteWallbox),
+                };
             entries.Add(entry);
             if (fastCharger)
             {

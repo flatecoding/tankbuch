@@ -783,4 +783,31 @@ Name des Profils:</value>
   <data name="StatsSingleVehicleHint" xml:space="preserve">
     <value>Verbrauch, Preisverlauf und Bestwerte gibt es pro Fahrzeug – oben ein Fahrzeug wählen.</value>
   </data>
+  <data name="EntryFree" xml:space="preserve">
+    <value>Kostenlos geladen</value>
+  </data>
+  <data name="EntryFreeHint" xml:space="preserve">
+    <value>Z. B. bei Familie oder Freunden. Wird mit 0 € gespeichert, die kWh können leer bleiben.</value>
+  </data>
+  <data name="EntryAmountChargeOptional" xml:space="preserve">
+    <value>Geladene Menge (kWh) – optional</value>
+  </data>
+  <data name="EntryFreeBadge" xml:space="preserve">
+    <value>Kostenlos</value>
+  </data>
+  <data name="EntryAmountUnknown" xml:space="preserve">
+    <value>– {0}</value>
+  </data>
+  <data name="EntriesUnknownAmountCount" xml:space="preserve">
+    <value>{0} ohne kWh</value>
+  </data>
+  <data name="StatsUnknownAmountOne" xml:space="preserve">
+    <value>1 Ladung ohne kWh-Angabe fehlt im Verbrauch.</value>
+  </data>
+  <data name="StatsUnknownAmountMany" xml:space="preserve">
+    <value>{0} Ladungen ohne kWh-Angabe fehlen im Verbrauch.</value>
+  </data>
+  <data name="StatsFreeCount" xml:space="preserve">
+    <value>Kostenlose Ladungen</value>
+  </data>
 </root>

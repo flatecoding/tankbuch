@@ -135,6 +135,9 @@
   <data name="DemoNoteTopUpCharge" xml:space="preserve">
     <value>Quick top-up</value>
   </data>
+  <data name="DemoNoteFamily" xml:space="preserve">
+    <value>Charged for free at family&apos;s</value>
+  </data>
   <data name="DemoNoteWallbox" xml:space="preserve">
     <value>Wallbox</value>
   </data>

@@ -19,6 +19,8 @@ namespace Tankbuch.App.ViewModels;
 /// </list>
 /// "Abrechnung offen" ist ein eigener Schalter (beim E-Auto für neue Einträge vorbelegt): Dann wird kein
 /// Gesamtpreis gespeichert, ein schon bekannter Preis pro Einheit aber schon. Nachtragen = Schalter aus, Betrag rein.
+/// "Kostenlos geladen" (nur E-Auto, z. B. bei Familie/Freunden): Preisfelder ausgeblendet, Gesamtpreis 0 €,
+/// kWh optional – meist ist dort nur der Kilometerstand bekannt.
 /// </summary>
 public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 {
@@ -81,13 +83,24 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private bool _isBillingOpen;
 
+    /// <summary>Kostenlos geladen → keine Preise, Gesamtpreis 0 €, Menge optional.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AmountLabel))]
+    private bool _isFree;
+
+    /// <summary>Den Schalter "Kostenlos geladen" gibt es nur beim E-Auto.</summary>
+    [ObservableProperty]
+    private bool _canBeFree;
+
     public EntryEditViewModel(DatabaseProvider databases, SyncCoordinator sync)
     {
         _databases = databases;
         _sync = sync;
     }
 
-    public string AmountLabel => Unit == "kWh" ? AppResources.EntryAmountCharge : AppResources.EntryAmountFuel;
+    public string AmountLabel => Unit == "kWh"
+        ? (IsFree ? AppResources.EntryAmountChargeOptional : AppResources.EntryAmountCharge)
+        : AppResources.EntryAmountFuel;
 
     public string PriceLabel => AppResources.EntryPricePerUnit.Fmt(Unit, Format.CurrencySymbol);
 
@@ -111,6 +124,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 
         Unit = _vehicle.UnitSymbol;
         FullLabel = _vehicle.EnergyType.IsElectric() ? AppResources.EntryFullCharge : AppResources.EntryFullRefuel;
+        CanBeFree = _vehicle.EnergyType.IsElectric();
         OnPropertyChanged(nameof(AmountLabel));
         OnPropertyChanged(nameof(PriceLabel));
 
@@ -122,7 +136,8 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             Title = _vehicle.EnergyType.IsElectric() ? AppResources.EntryEditChargeTitle : AppResources.EntryEditRefuelTitle;
             Date = existing.Date;
             OdometerText = existing.OdometerKm.ToString(Format.Culture);
-            AmountText = Format.Input(existing.Amount, 2);
+            AmountText = existing.Amount is { } a ? Format.Input(a, 2) : string.Empty;
+            IsFree = existing.IsFree;
             IsFull = existing.IsFull;
             Notes = existing.Notes ?? string.Empty;
             _suppressPriceSync = true;
@@ -132,7 +147,9 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
 
             // Weicht der gespeicherte Betrag vom Vorschlag ab, wurde er von Hand eingetragen und bleibt stehen.
             _totalIsManual = existing.TotalPrice is { } stored
-                && (existing.PricePerUnit is not { } unitPrice || Math.Abs(stored - FuelEntry.CalculateTotal(existing.Amount, unitPrice)) >= 0.005);
+                && (existing.PricePerUnit is not { } unitPrice
+                    || existing.Amount is not { } storedAmount
+                    || Math.Abs(stored - FuelEntry.CalculateTotal(storedAmount, unitPrice)) >= 0.005);
             IsBillingOpen = existing.IsPricePending;
         }
         else
@@ -217,6 +234,8 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         UpdateDeviationHint();
     }
 
+    partial void OnIsFreeChanged(bool value) => UpdateDeviationHint();
+
     partial void OnIsBillingOpenChanged(bool value)
     {
         // Schalter aus → Vorschlag einsetzen (falls nicht schon von Hand ein Betrag drinsteht).
@@ -259,6 +278,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
     {
         TotalDeviationHint = string.Empty;
         if (IsBillingOpen
+            || IsFree
             || !Format.TryParseDecimal(AmountText, out var amount)
             || !Format.TryParseDecimal(PricePerUnitText, out var price)
             || !Format.TryParseDecimal(TotalPriceText, out var total))
@@ -320,14 +340,22 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             return;
         }
 
-        if (!Format.TryParseDecimal(AmountText, out var amount) || amount <= 0)
+        // Kostenlos geladen: Menge darf fehlen. Wenn angegeben, muss sie gültig sein.
+        var isFree = CanBeFree && IsFree;
+        double? amount = null;
+        if (!isFree || !string.IsNullOrWhiteSpace(AmountText))
         {
-            await Dialogs.InfoAsync(AppResources.EntryAmountTitle, AppResources.EntryAmountInvalid.Fmt(Unit));
-            return;
+            if (!Format.TryParseDecimal(AmountText, out var a) || a <= 0)
+            {
+                await Dialogs.InfoAsync(AppResources.EntryAmountTitle, AppResources.EntryAmountInvalid.Fmt(Unit));
+                return;
+            }
+
+            amount = a;
         }
 
         double? price = null;
-        if (!string.IsNullOrWhiteSpace(PricePerUnitText))
+        if (!isFree && !string.IsNullOrWhiteSpace(PricePerUnitText))
         {
             if (!Format.TryParseDecimal(PricePerUnitText, out var p) || p < 0)
             {
@@ -339,7 +367,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         }
 
         double? total = null;
-        if (!IsBillingOpen && !string.IsNullOrWhiteSpace(TotalPriceText))
+        if (!isFree && !IsBillingOpen && !string.IsNullOrWhiteSpace(TotalPriceText))
         {
             if (!Format.TryParseDecimal(TotalPriceText, out var t) || t < 0)
             {
@@ -350,11 +378,17 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
             total = Math.Round(t, 2);
         }
 
-        if (!IsBillingOpen)
+        if (isFree)
+        {
+            total = 0;
+        }
+        else if (!IsBillingOpen)
         {
             // Gesamtpreis wird immer gespeichert: fehlt er, aus Menge × Preis; fehlt der Preis, aus dem Gesamtpreis.
-            total ??= price is { } unitPrice ? FuelEntry.CalculateTotal(amount, unitPrice) : null;
-            price ??= total is { } paid ? Math.Round(paid / amount, 4) : null;
+            // Hier ist die Menge immer bekannt (nur kostenlose Einträge dürfen ohne Menge sein).
+            var knownAmount = amount!.Value;
+            total ??= price is { } unitPrice ? FuelEntry.CalculateTotal(knownAmount, unitPrice) : null;
+            price ??= total is { } paid ? Math.Round(paid / knownAmount, 4) : null;
 
             if (total is null)
             {
@@ -380,6 +414,7 @@ public partial class EntryEditViewModel : ObservableObject, IQueryAttributable
         _entry.Amount = amount;
         _entry.PricePerUnit = price;
         _entry.TotalPrice = total;
+        _entry.IsFree = isFree;
         _entry.IsFull = IsFull;
         _entry.Notes = string.IsNullOrWhiteSpace(Notes) ? null : Notes.Trim();
 

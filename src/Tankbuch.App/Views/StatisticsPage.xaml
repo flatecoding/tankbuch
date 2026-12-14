@@ -43,6 +43,8 @@
                                IsVisible="{Binding HeroCaption, Converter={StaticResource NotEmpty}}" />
                         <Label Text="{Binding PendingNote}" Style="{StaticResource Badge}" Margin="0,4,0,0"
                                IsVisible="{Binding PendingNote, Converter={StaticResource NotEmpty}}" />
+                        <Label Text="{Binding UnknownAmountNote}" Style="{StaticResource Muted}" Margin="0,4,0,0"
+                               IsVisible="{Binding UnknownAmountNote, Converter={StaticResource NotEmpty}}" />
                     </VerticalStackLayout>
                 </Border>
 

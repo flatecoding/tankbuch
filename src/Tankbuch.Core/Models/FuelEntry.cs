@@ -18,8 +18,11 @@ public class FuelEntry : ISyncEntity
     /// <summary>Kilometerstand gesamt.</summary>
     public int OdometerKm { get; set; }
 
-    /// <summary>Getankte Liter bzw. geladene kWh.</summary>
-    public double Amount { get; set; }
+    /// <summary>
+    /// Getankte Liter bzw. geladene kWh. <c>null</c> = Menge unbekannt
+    /// (z. B. kostenlos bei Familie oder Freunden geladen, ohne Anzeige der kWh).
+    /// </summary>
+    public double? Amount { get; set; }
 
     /// <summary>
     /// Preis pro Liter bzw. pro kWh. <c>null</c> = Abrechnung steht noch aus
@@ -41,6 +44,12 @@ public class FuelEntry : ISyncEntity
     /// </summary>
     public bool IsFull { get; set; } = true;
 
+    /// <summary>
+    /// Kostenlos geladen (z. B. bei Familie/Freunden oder an einer Gratis-Säule).
+    /// Der Gesamtpreis ist dann 0 €, die Menge darf fehlen.
+    /// </summary>
+    public bool IsFree { get; set; }
+
     public string? Notes { get; set; }
 
     public long UpdatedAtUnixMs { get; set; }
@@ -49,6 +58,9 @@ public class FuelEntry : ISyncEntity
 
     [Ignore]
     public bool IsPricePending => TotalPrice is null;
+
+    [Ignore]
+    public bool HasAmount => Amount is > 0;
 
     /// <summary>Vorschlag für den Gesamtbetrag: Menge × Preis, auf Cent gerundet.</summary>
     public static double CalculateTotal(double amount, double pricePerUnit) =>

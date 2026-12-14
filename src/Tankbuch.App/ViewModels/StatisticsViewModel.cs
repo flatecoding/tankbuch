@@ -89,6 +89,10 @@ public partial class StatisticsViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private string _pendingNote = string.Empty;
 
+    /// <summary>Hinweis, wenn Ladungen ohne kWh-Angabe im Verbrauch fehlen.</summary>
+    [ObservableProperty]
+    private string _unknownAmountNote = string.Empty;
+
     [ObservableProperty]
     private string _costChartTitle = string.Empty;
 
@@ -269,6 +273,13 @@ public partial class StatisticsViewModel : ObservableObject, IQueryAttributable
             var n => AppResources.StatsPendingMany.Fmt(n),
         };
 
+        UnknownAmountNote = unit is null ? string.Empty : s.UnknownAmountCount switch
+        {
+            0 => string.Empty,
+            1 => AppResources.StatsUnknownAmountOne,
+            var n => AppResources.StatsUnknownAmountMany.Fmt(n),
+        };
+
         Tiles.Clear();
         Tiles.Add(new StatTile(AppResources.StatsDistanceDriven, Format.Km(s.DistanceKm)));
         if (unit is not null && selected is not null)
@@ -285,6 +296,10 @@ public partial class StatisticsViewModel : ObservableObject, IQueryAttributable
         }
 
         Tiles.Add(new StatTile(refuels, s.EntryCount.ToString(Format.Culture)));
+        if (s.FreeCount > 0)
+        {
+            Tiles.Add(new StatTile(AppResources.StatsFreeCount, s.FreeCount.ToString(Format.Culture)));
+        }
         Tiles.Add(new StatTile(AppResources.StatsAvgDistanceBetween, s.AverageDistanceBetweenKm is { } d ? Format.Km((int)Math.Round(d)) : "–"));
         if (s.DistanceKm > 0 && s.TotalCost > 0)
         {

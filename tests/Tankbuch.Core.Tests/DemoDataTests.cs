@@ -33,6 +33,7 @@ public sealed class DemoDataTests : IDisposable
         }
 
         Assert.Equal(2, entries.Count(e => e.IsPricePending));
+        Assert.Contains(entries, e => e.IsFree && e.Amount is null && e.TotalPrice == 0);
     }
 
     [Fact]

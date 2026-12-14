@@ -28,24 +28,37 @@
             <Entry Text="{Binding OdometerText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryOdometerPlaceholder}" />
             <Label Text="{Binding DistanceHint}" Style="{StaticResource Muted}" />
 
+            <!-- Nur beim E-Auto: z. B. bei Familie/Freunden geladen, außer km-Stand nichts bekannt -->
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding CanBeFree}">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <Label Text="{x:Static res:AppResources.EntryFree}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IsFree}" />
+                </Grid>
+                <Label Text="{x:Static res:AppResources.EntryFreeHint}" Style="{StaticResource Muted}"
+                       IsVisible="{Binding IsFree}" />
+            </VerticalStackLayout>
+
             <Label Text="{Binding AmountLabel}" Style="{StaticResource FieldLabel}" />
             <Entry Text="{Binding AmountText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryAmountPlaceholder}" />
 
-            <Label Text="{Binding PriceLabel}" Style="{StaticResource FieldLabel}" />
-            <Entry Text="{Binding PricePerUnitText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryPricePlaceholder}" />
+            <!-- Preise entfallen bei kostenlosen Ladungen -->
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding IsFree, Converter={StaticResource InvertedBool}}">
+                <Label Text="{Binding PriceLabel}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding PricePerUnitText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryPricePlaceholder}" />
 
-            <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
-                <Label Text="{x:Static res:AppResources.EntryBillingOpen}" VerticalOptions="Center" />
-                <Switch Grid.Column="1" IsToggled="{Binding IsBillingOpen}" />
-            </Grid>
-            <Label Text="{x:Static res:AppResources.EntryBillingOpenHint}" Style="{StaticResource Muted}"
-                   IsVisible="{Binding IsBillingOpen}" />
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <Label Text="{x:Static res:AppResources.EntryBillingOpen}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IsBillingOpen}" />
+                </Grid>
+                <Label Text="{x:Static res:AppResources.EntryBillingOpenHint}" Style="{StaticResource Muted}"
+                       IsVisible="{Binding IsBillingOpen}" />
 
-            <VerticalStackLayout Spacing="2" IsVisible="{Binding IsBillingOpen, Converter={StaticResource InvertedBool}}">
-                <Label Text="{Binding TotalPriceLabel}" Style="{StaticResource FieldLabel}" />
-                <Entry Text="{Binding TotalPriceText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryTotalPricePlaceholder}" />
-                <Label Text="{Binding TotalDeviationHint}" Style="{StaticResource Muted}"
-                       IsVisible="{Binding TotalDeviationHint, Converter={StaticResource NotEmpty}}" />
+                <VerticalStackLayout Spacing="2" IsVisible="{Binding IsBillingOpen, Converter={StaticResource InvertedBool}}">
+                    <Label Text="{Binding TotalPriceLabel}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding TotalPriceText}" Keyboard="Numeric" Placeholder="{x:Static res:AppResources.EntryTotalPricePlaceholder}" />
+                    <Label Text="{Binding TotalDeviationHint}" Style="{StaticResource Muted}"
+                           IsVisible="{Binding TotalDeviationHint, Converter={StaticResource NotEmpty}}" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">

@@ -25,7 +25,9 @@ public sealed record VehicleTotals(
     double? AverageConsumptionPer100Km,
     double? AverageCostPer100Km,
     double? AveragePricePerUnit,
-    int PendingPriceCount);
+    int PendingPriceCount,
+    int UnknownAmountCount = 0,
+    int FreeCount = 0);
 
 public static class FuelStatistics
 {
@@ -54,12 +56,21 @@ public static class FuelStatistics
         double amountSinceFull = 0;
         double costSinceFull = 0;
         var costComplete = true;
+        var amountComplete = true;
 
         foreach (var entry in sorted)
         {
             int? distance = previous is null ? null : entry.OdometerKm - previous.OdometerKm;
 
-            amountSinceFull += entry.Amount;
+            if (entry.Amount is { } amount)
+            {
+                amountSinceFull += amount;
+            }
+            else
+            {
+                // Menge unbekannt → Verbrauch dieses Abschnitts nicht berechenbar (Kosten schon).
+                amountComplete = false;
+            }
             if (entry.TotalPrice is { } total)
             {
                 costSinceFull += total;
@@ -78,7 +89,11 @@ public static class FuelStatistics
                 if (lastFull is not null && entry.OdometerKm - lastFull.OdometerKm > 0)
                 {
                     spanKm = entry.OdometerKm - lastFull.OdometerKm;
-                    consumption = amountSinceFull / spanKm.Value * 100.0;
+                    if (amountComplete)
+                    {
+                        consumption = amountSinceFull / spanKm.Value * 100.0;
+                    }
+
                     if (costComplete)
                     {
                         costPer100 = costSinceFull / spanKm.Value * 100.0;
@@ -90,6 +105,7 @@ public static class FuelStatistics
                 amountSinceFull = 0;
                 costSinceFull = 0;
                 costComplete = true;
+                amountComplete = true;
             }
 
             result.Add(new EntryStatistics(entry, distance, spanKm, consumption, costPer100));
@@ -119,8 +135,11 @@ public static class FuelStatistics
                 continue;
             }
 
-            consumptionKm += km;
-            consumptionAmount += s.ConsumptionPer100Km!.Value * km / 100.0;
+            if (s.ConsumptionPer100Km is { } per100)
+            {
+                consumptionKm += km;
+                consumptionAmount += per100 * km / 100.0;
+            }
 
             if (s.CostPer100Km is { } cost)
             {
@@ -130,18 +149,22 @@ public static class FuelStatistics
         }
 
         var priced = entries.Where(e => e.TotalPrice is not null).ToList();
-        var pricedAmount = priced.Sum(e => e.Amount);
         var pricedCost = priced.Sum(e => e.TotalPrice!.Value);
+        // Ø Preis pro Einheit nur über Einträge mit bekannter Menge, sonst wäre er verzerrt.
+        var withAmount = priced.Where(e => e.HasAmount).ToList();
+        var pricedAmount = withAmount.Sum(e => e.Amount!.Value);
 
         return new VehicleTotals(
             EntryCount: entries.Count,
             LastOdometerKm: lastOdometer,
             TrackedDistanceKm: lastOdometer - firstOdometer,
-            TotalAmount: entries.Sum(e => e.Amount),
+            TotalAmount: entries.Sum(e => e.Amount ?? 0),
             TotalCost: pricedCost,
             AverageConsumptionPer100Km: consumptionKm > 0 ? consumptionAmount / consumptionKm * 100.0 : null,
             AverageCostPer100Km: costKm > 0 ? costSum / costKm * 100.0 : null,
-            AveragePricePerUnit: pricedAmount > 0 ? pricedCost / pricedAmount : null,
-            PendingPriceCount: entries.Count - priced.Count);
+            AveragePricePerUnit: pricedAmount > 0 ? withAmount.Sum(e => e.TotalPrice!.Value) / pricedAmount : null,
+            PendingPriceCount: entries.Count - priced.Count,
+            UnknownAmountCount: entries.Count(e => !e.HasAmount),
+            FreeCount: entries.Count(e => e.IsFree));
     }
 }

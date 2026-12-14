@@ -805,4 +805,34 @@ Profile name:</value>
   <data name="StatsSingleVehicleHint" xml:space="preserve">
     <value>Consumption, price history and records are shown per vehicle – choose a vehicle above.</value>
   </data>
+  <data name="EntryFree" xml:space="preserve">
+    <value>Charged for free</value>
+  </data>
+  <data name="EntryFreeHint" xml:space="preserve">
+    <value>E.g. at family or friends. Saved with a total of 0; the kWh can be left empty.</value>
+  </data>
+  <data name="EntryAmountChargeOptional" xml:space="preserve">
+    <value>Amount charged (kWh) – optional</value>
+  </data>
+  <data name="EntryFreeBadge" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="EntryAmountUnknown" xml:space="preserve">
+    <value>– {0}</value>
+    <comment>{0} = Einheit (kWh). Menge unbekannt</comment>
+  </data>
+  <data name="EntriesUnknownAmountCount" xml:space="preserve">
+    <value>{0} without kWh</value>
+    <comment>{0} = Anzahl Ladungen ohne Mengenangabe</comment>
+  </data>
+  <data name="StatsUnknownAmountOne" xml:space="preserve">
+    <value>1 charge without kWh is not included in the consumption.</value>
+  </data>
+  <data name="StatsUnknownAmountMany" xml:space="preserve">
+    <value>{0} charges without kWh are not included in the consumption.</value>
+    <comment>{0} = Anzahl</comment>
+  </data>
+  <data name="StatsFreeCount" xml:space="preserve">
+    <value>Free charges</value>
+  </data>
 </root>

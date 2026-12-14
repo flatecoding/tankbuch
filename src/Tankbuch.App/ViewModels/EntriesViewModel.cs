@@ -132,7 +132,8 @@ public partial class EntriesViewModel : ObservableObject, IQueryAttributable
         SummaryLine2 = totals.EntryCount == 0
             ? string.Empty
             : AppResources.EntriesTracked.Fmt(Format.Km(totals.TrackedDistanceKm), Format.Money(totals.TotalCost)) +
-              (totals.AveragePricePerUnit is { } p ? " · " + AppResources.AverageValue.Fmt(Format.UnitPrice(p, unit)) : string.Empty);
+              (totals.AveragePricePerUnit is { } p ? " · " + AppResources.AverageValue.Fmt(Format.UnitPrice(p, unit)) : string.Empty) +
+              (totals.UnknownAmountCount > 0 ? " · " + AppResources.EntriesUnknownAmountCount.Fmt(totals.UnknownAmountCount) : string.Empty);
         PendingText = totals.PendingPriceCount == 0 ? string.Empty : AppResources.EntriesPendingCount.Fmt(totals.PendingPriceCount);
 
         _allRows = stats
@@ -143,8 +144,10 @@ public partial class EntriesViewModel : ObservableObject, IQueryAttributable
                 Id = s.Entry.Id,
                 DateText = Format.Date(s.Entry.Date),
                 OdometerText = Format.Km(s.Entry.OdometerKm),
-                AmountText = Format.Amount(s.Entry.Amount, unit),
-                PriceText = s.Entry.PricePerUnit is { } price ? Format.UnitPrice(price, unit) : AppResources.EntryPricePending,
+                AmountText = s.Entry.Amount is { } amount ? Format.Amount(amount, unit) : AppResources.EntryAmountUnknown.Fmt(unit),
+                PriceText = s.Entry.IsFree
+                    ? AppResources.EntryFreeBadge
+                    : s.Entry.PricePerUnit is { } price ? Format.UnitPrice(price, unit) : AppResources.EntryPricePending,
                 TotalText = s.Entry.TotalPrice is { } total ? Format.Money(total) : "–",
                 DistanceText = s.DistanceSincePreviousKm is { } d
                     ? (isElectric ? AppResources.EntryDistanceSinceCharge : AppResources.EntryDistanceSinceRefuel).Fmt(Format.Km(d))

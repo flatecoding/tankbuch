@@ -127,6 +127,9 @@
   <data name="DemoNoteTopUpCharge" xml:space="preserve">
     <value>Zwischendurch geladen</value>
   </data>
+  <data name="DemoNoteFamily" xml:space="preserve">
+    <value>Kostenlos bei der Familie geladen</value>
+  </data>
   <data name="DemoNoteWallbox" xml:space="preserve">
     <value>Wallbox</value>
   </data>

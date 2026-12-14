@@ -26,6 +26,8 @@ public sealed record StatisticsPeriod(DateTime? From, DateTime? To)
 /// <param name="AverageDistanceBetweenKm">Ø km zwischen zwei Tank-/Ladevorgängen.</param>
 /// <param name="AverageCostPerMonth">Kosten geteilt durch die Monate des Zeitraums.</param>
 /// <param name="PendingPriceCount">Einträge ohne Preis ("Abrechnung offen").</param>
+/// <param name="UnknownAmountCount">Einträge ohne Mengenangabe (z. B. kostenlos privat geladen).</param>
+/// <param name="FreeCount">Kostenlose Tank-/Ladevorgänge.</param>
 public sealed record StatisticsSummary(
     int EntryCount,
     int DistanceKm,
@@ -36,7 +38,9 @@ public sealed record StatisticsSummary(
     double? AveragePricePerUnit,
     double? AverageDistanceBetweenKm,
     double? AverageCostPerMonth,
-    int PendingPriceCount);
+    int PendingPriceCount,
+    int UnknownAmountCount = 0,
+    int FreeCount = 0);
 
 /// <summary>Ein Balken: Kosten eines Monats oder Jahres.</summary>
 public sealed record CostBucket(DateTime Start, double Cost);
@@ -112,7 +116,7 @@ public static class StatisticsCalculator
                         g.Key,
                         year.Count,
                         year.Sum(s => s.DistanceSincePreviousKm ?? 0),
-                        year.Sum(s => s.Entry.Amount),
+                        year.Sum(s => s.Entry.Amount ?? 0),
                         year.Sum(s => s.Entry.TotalPrice ?? 0),
                         consumption);
                 })
@@ -129,8 +133,10 @@ public static class StatisticsCalculator
 
         var distances = stats.Where(s => s.DistanceSincePreviousKm is > 0).Select(s => s.DistanceSincePreviousKm!.Value).ToList();
         var priced = stats.Where(s => s.Entry.TotalPrice is not null).ToList();
-        var pricedAmount = priced.Sum(s => s.Entry.Amount);
         var totalCost = priced.Sum(s => s.Entry.TotalPrice!.Value);
+        // Ø Preis pro Einheit nur über Einträge mit bekannter Menge.
+        var withAmount = priced.Where(s => s.Entry.HasAmount).ToList();
+        var pricedAmount = withAmount.Sum(s => s.Entry.Amount!.Value);
         var (consumption, costPer100) = WeightedAverages(stats);
 
         // Offener Zeitraum: vom ersten bis zum letzten Eintrag. Laufendes Jahr: nur bis heute.
@@ -146,14 +152,16 @@ public static class StatisticsCalculator
         return new StatisticsSummary(
             EntryCount: stats.Count,
             DistanceKm: distances.Sum(),
-            TotalAmount: stats.Sum(s => s.Entry.Amount),
+            TotalAmount: stats.Sum(s => s.Entry.Amount ?? 0),
             TotalCost: totalCost,
             AverageConsumptionPer100Km: consumption,
             AverageCostPer100Km: costPer100,
-            AveragePricePerUnit: pricedAmount > 0 ? totalCost / pricedAmount : null,
+            AveragePricePerUnit: pricedAmount > 0 ? withAmount.Sum(s => s.Entry.TotalPrice!.Value) / pricedAmount : null,
             AverageDistanceBetweenKm: distances.Count > 0 ? distances.Average() : null,
             AverageCostPerMonth: priced.Count > 0 && months > 0 ? totalCost / months : null,
-            PendingPriceCount: stats.Count - priced.Count);
+            PendingPriceCount: stats.Count - priced.Count,
+            UnknownAmountCount: stats.Count(s => !s.Entry.HasAmount),
+            FreeCount: stats.Count(s => s.Entry.IsFree));
     }
 
     /// <summary>Durchschnitt = Summe Menge / Summe km (gewichtet, nicht Mittel der Mittel).</summary>
@@ -162,13 +170,17 @@ public static class StatisticsCalculator
         double consumptionKm = 0, consumptionAmount = 0, costKm = 0, costSum = 0;
         foreach (var s in stats)
         {
-            if (s.ConsumptionSpanKm is not { } km || s.ConsumptionPer100Km is not { } per100)
+            if (s.ConsumptionSpanKm is not { } km)
             {
                 continue;
             }
 
-            consumptionKm += km;
-            consumptionAmount += per100 * km / 100.0;
+            // Kosten auch für Abschnitte mit unbekannter Menge (z. B. kostenlos privat geladen)
+            if (s.ConsumptionPer100Km is { } per100)
+            {
+                consumptionKm += km;
+                consumptionAmount += per100 * km / 100.0;
+            }
 
             if (s.CostPer100Km is { } cost)
             {
