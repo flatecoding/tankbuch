@@ -184,6 +184,8 @@ deliberately not part of the app, since most users only add new entries.
    created. Faulty rows abort the import; add `--skip-invalid` to import only the valid ones. Hints do not stop
    it, so check them in the dry run. Rows with the same date and odometer as an existing entry are skipped: the
    import can be repeated, but it does not correct entries that were already imported.
+   Fill-ups that were never written down: add a row with only date, km and `Voll` = `nein`. No consumption is
+   calculated across the gap, and for combustion vehicles the app shows it as "not recorded" instead of pending.
 6. Upload `tankbuch.db` again (or import it in the app). The phones pick up the new entries on the next sync;
    entries they added in the meantime are kept, because sync merges record by record.
 

@@ -19,7 +19,7 @@ public class FuelStatisticsTests
     [Fact]
     public void Distance_is_difference_to_previous_entry()
     {
-        var stats = FuelStatistics.Calculate([Entry(1500, 40, day: 2), Entry(1000, 40, day: 1)]);
+        var stats = FuelStatistics.Calculate([Entry(1500, 40, day: 2), Entry(1000, 40, day: 1)], EnergyType.Diesel);
 
         Assert.Null(stats[0].DistanceSincePreviousKm);
         Assert.Equal(500, stats[1].DistanceSincePreviousKm);
@@ -28,7 +28,7 @@ public class FuelStatisticsTests
     [Fact]
     public void Consumption_between_two_full_entries()
     {
-        var stats = FuelStatistics.Calculate([Entry(1000, 40), Entry(1500, 30, price: 2.0)]);
+        var stats = FuelStatistics.Calculate([Entry(1000, 40), Entry(1500, 30, price: 2.0)], EnergyType.Diesel);
 
         Assert.Null(stats[0].ConsumptionPer100Km);
         Assert.Equal(6.0, stats[1].ConsumptionPer100Km!.Value, 3);   // 30 l / 500 km
@@ -42,7 +42,7 @@ public class FuelStatisticsTests
             Entry(1000, 40),
             Entry(1200, 10, full: false),
             Entry(1500, 20),
-        ]);
+        ], EnergyType.Diesel);
 
         Assert.Null(stats[1].ConsumptionPer100Km);
         Assert.Equal(6.0, stats[2].ConsumptionPer100Km!.Value, 3);   // (10 + 20) / 500 km
@@ -52,7 +52,7 @@ public class FuelStatisticsTests
     [Fact]
     public void Pending_price_hides_cost_but_not_consumption()
     {
-        var stats = FuelStatistics.Calculate([Entry(1000, 40), Entry(1300, 18, price: null)]);
+        var stats = FuelStatistics.Calculate([Entry(1000, 40), Entry(1300, 18, price: null)], EnergyType.Diesel);
 
         Assert.Equal(6.0, stats[1].ConsumptionPer100Km!.Value, 3);
         Assert.Null(stats[1].CostPer100Km);
@@ -69,7 +69,7 @@ public class FuelStatisticsTests
             Entry(0, 10),
             Entry(100, 10),     // 10 l/100 km über 100 km
             Entry(1100, 50),    // 5 l/100 km über 1000 km
-        ]);
+        ], EnergyType.Diesel);
 
         var totals = FuelStatistics.CalculateTotals(stats);
 

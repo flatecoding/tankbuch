@@ -226,7 +226,7 @@ public partial class StatisticsViewModel : ObservableObject, IQueryAttributable
 
         // Jedes Fahrzeug einzeln berechnen (Verbrauch braucht den Vorgänger desselben Fahrzeugs).
         var stats = scope
-            .SelectMany(v => FuelStatistics.Calculate(entries.GetValueOrDefault(v.Id) ?? []))
+            .SelectMany(v => FuelStatistics.Calculate(entries.GetValueOrDefault(v.Id) ?? [], v.EnergyType))
             .ToList();
 
         var today = DateTime.Today;

@@ -234,6 +234,9 @@
   <data name="EntriesPendingCount" xml:space="preserve">
     <value>{0} pending</value>
   </data>
+  <data name="EntryMissedRefuel" xml:space="preserve">
+    <value>Refuel not recorded</value>
+  </data>
   <data name="EntryPricePending" xml:space="preserve">
     <value>Price pending</value>
   </data>

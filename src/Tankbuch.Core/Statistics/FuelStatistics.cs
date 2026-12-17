@@ -13,7 +13,8 @@ public sealed record EntryStatistics(
     int? DistanceSincePreviousKm,
     int? ConsumptionSpanKm,
     double? ConsumptionPer100Km,
-    double? CostPer100Km);
+    double? CostPer100Km,
+    bool IsMissedRefuel = false);
 
 /// <summary>Zusammenfassung über alle Einträge eines Fahrzeugs.</summary>
 public sealed record VehicleTotals(
@@ -46,7 +47,9 @@ public static class FuelStatistics
             .Max(e => (int?)e.OdometerKm);
 
     /// <summary>Berechnet für jeden Eintrag Distanz, Verbrauch und Kosten. Ergebnis ist aufsteigend sortiert.</summary>
-    public static List<EntryStatistics> Calculate(IEnumerable<FuelEntry> entries)
+    /// <param name="entries">Einträge eines Fahrzeugs.</param>
+    /// <param name="energyType">Antrieb des Fahrzeugs – nötig, um nicht erfasste Tankungen zu erkennen.</param>
+    public static List<EntryStatistics> Calculate(IEnumerable<FuelEntry> entries, EnergyType energyType)
     {
         var sorted = SortChronologically(entries);
         var result = new List<EntryStatistics>(sorted.Count);
@@ -108,7 +111,8 @@ public static class FuelStatistics
                 amountComplete = true;
             }
 
-            result.Add(new EntryStatistics(entry, distance, spanKm, consumption, costPer100));
+            result.Add(new EntryStatistics(entry, distance, spanKm, consumption, costPer100,
+                entry.IsMissedRefuel(energyType)));
             previous = entry;
         }
 
@@ -163,8 +167,8 @@ public static class FuelStatistics
             AverageConsumptionPer100Km: consumptionKm > 0 ? consumptionAmount / consumptionKm * 100.0 : null,
             AverageCostPer100Km: costKm > 0 ? costSum / costKm * 100.0 : null,
             AveragePricePerUnit: pricedAmount > 0 ? withAmount.Sum(e => e.TotalPrice!.Value) / pricedAmount : null,
-            PendingPriceCount: entries.Count - priced.Count,
-            UnknownAmountCount: entries.Count(e => !e.HasAmount),
+            PendingPriceCount: stats.Count(s => s.Entry.IsPricePending && !s.IsMissedRefuel),
+            UnknownAmountCount: stats.Count(s => !s.Entry.HasAmount && !s.IsMissedRefuel),
             FreeCount: entries.Count(e => e.IsFree));
     }
 }

@@ -226,6 +226,9 @@
   <data name="EntriesPendingCount" xml:space="preserve">
     <value>{0} offen</value>
   </data>
+  <data name="EntryMissedRefuel" xml:space="preserve">
+    <value>Tankung nicht erfasst</value>
+  </data>
   <data name="EntryPricePending" xml:space="preserve">
     <value>Preis offen</value>
   </data>

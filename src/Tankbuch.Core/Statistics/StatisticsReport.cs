@@ -159,8 +159,8 @@ public static class StatisticsCalculator
             AveragePricePerUnit: pricedAmount > 0 ? withAmount.Sum(s => s.Entry.TotalPrice!.Value) / pricedAmount : null,
             AverageDistanceBetweenKm: distances.Count > 0 ? distances.Average() : null,
             AverageCostPerMonth: priced.Count > 0 && months > 0 ? totalCost / months : null,
-            PendingPriceCount: stats.Count - priced.Count,
-            UnknownAmountCount: stats.Count(s => !s.Entry.HasAmount),
+            PendingPriceCount: stats.Count(s => s.Entry.IsPricePending && !s.IsMissedRefuel),
+            UnknownAmountCount: stats.Count(s => !s.Entry.HasAmount && !s.IsMissedRefuel),
             FreeCount: stats.Count(s => s.Entry.IsFree));
     }
 

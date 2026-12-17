@@ -1,3 +1,4 @@
+using Tankbuch.Core.Models;
 using Tankbuch.Core.Data;
 using Tankbuch.Core.Statistics;
 
@@ -27,7 +28,7 @@ public sealed class DemoDataTests : IDisposable
             var ordered = own.OrderBy(e => e.Date).ToList();
             Assert.True(ordered.Zip(ordered.Skip(1)).All(p => p.Second.OdometerKm > p.First.OdometerKm));
 
-            var totals = FuelStatistics.CalculateTotals(FuelStatistics.Calculate(own));
+            var totals = FuelStatistics.CalculateTotals(FuelStatistics.Calculate(own, EnergyType.Diesel));
             var expected = vehicle.EnergyType == Models.EnergyType.Elektro ? (12.0, 22.0) : (4.5, 7.5);
             Assert.InRange(totals.AverageConsumptionPer100Km!.Value, expected.Item1, expected.Item2);
         }

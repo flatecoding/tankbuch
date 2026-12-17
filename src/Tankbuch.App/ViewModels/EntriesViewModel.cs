@@ -122,7 +122,7 @@ public partial class EntriesViewModel : ObservableObject, IQueryAttributable
         var isElectric = vehicle.EnergyType.IsElectric();
         Title = vehicle.Name;
 
-        var stats = FuelStatistics.Calculate(await db.GetEntriesAsync(VehicleId));
+        var stats = FuelStatistics.Calculate(await db.GetEntriesAsync(VehicleId), vehicle.EnergyType);
         var totals = FuelStatistics.CalculateTotals(stats);
 
         SummaryLine1 = totals.AverageConsumptionPer100Km is { } avg
@@ -147,15 +147,15 @@ public partial class EntriesViewModel : ObservableObject, IQueryAttributable
                 AmountText = s.Entry.Amount is { } amount ? Format.Amount(amount, unit) : AppResources.EntryAmountUnknown.Fmt(unit),
                 PriceText = s.Entry.IsFree
                     ? AppResources.EntryFreeBadge
-                    : s.Entry.PricePerUnit is { } price ? Format.UnitPrice(price, unit) : AppResources.EntryPricePending,
+                    : s.Entry.PricePerUnit is { } price ? Format.UnitPrice(price, unit) : s.IsMissedRefuel ? AppResources.EntryMissedRefuel : AppResources.EntryPricePending,
                 TotalText = s.Entry.TotalPrice is { } total ? Format.Money(total) : "–",
                 DistanceText = s.DistanceSincePreviousKm is { } d
                     ? (isElectric ? AppResources.EntryDistanceSinceCharge : AppResources.EntryDistanceSinceRefuel).Fmt(Format.Km(d))
                     : AppResources.EntryFirst,
                 ConsumptionText = s.ConsumptionPer100Km is { } c ? Format.Consumption(c, unit) : string.Empty,
                 NotesText = s.Entry.Notes ?? string.Empty,
-                IsPending = s.Entry.IsPricePending,
-                IsPartial = !s.Entry.IsFull,
+                IsPending = s.Entry.IsPricePending && !s.IsMissedRefuel,
+                IsPartial = !s.Entry.IsFull && !s.IsMissedRefuel,
             })
             .ToList();
 

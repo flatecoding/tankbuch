@@ -99,7 +99,7 @@ public partial class VehiclesViewModel : ObservableObject
 
         var cards = vehicles.Select(v =>
         {
-            var stats = FuelStatistics.Calculate(allEntries.Where(e => e.VehicleId == v.Id));
+            var stats = FuelStatistics.Calculate(allEntries.Where(e => e.VehicleId == v.Id), v.EnergyType);
             var totals = FuelStatistics.CalculateTotals(stats);
             var last = stats.LastOrDefault()?.Entry;
 

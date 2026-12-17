@@ -20,7 +20,7 @@ public sealed class StatisticsReportTests
         Entry(new DateTime(2026, 10, 5), 10_600, 30, 1.60),
         Entry(new DateTime(2026, 11, 2), 11_200, 36, 1.80),
         Entry(new DateTime(2026, 12, 1), 11_700, 25, null), // Abrechnung offen
-    ]);
+    ], EnergyType.Diesel);
 
     [Fact]
     public void Summary_for_this_year_ignores_older_entries_but_uses_them_for_consumption()
@@ -100,7 +100,7 @@ public sealed class CustomPeriodTests
         [
             new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 10, 30), OdometerKm = 1000, Amount = 40, PricePerUnit = 1.7, TotalPrice = 68.0 },
             new Models.FuelEntry { VehicleId = "v", Date = new DateTime(2026, 11, 14), OdometerKm = 1600, Amount = 36, PricePerUnit = 1.8, TotalPrice = 64.8 },
-        ]);
+        ], EnergyType.Diesel);
         var period = new StatisticsPeriod(new DateTime(2026, 11, 1), new DateTime(2026, 11, 30));
 
         var report = StatisticsCalculator.Build(stats, period, new DateTime(2026, 12, 11));

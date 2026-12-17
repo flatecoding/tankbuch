@@ -43,7 +43,7 @@ public sealed class FreeChargingTests : IDisposable
     [Fact]
     public void Distance_works_without_amount()
     {
-        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1250)]);
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1250)], EnergyType.Elektro);
 
         Assert.Equal(250, stats[1].DistanceSincePreviousKm);
     }
@@ -52,7 +52,7 @@ public sealed class FreeChargingTests : IDisposable
     public void Unknown_amount_hides_consumption_but_keeps_cost()
     {
         // 1000 → 1200 kostenlos ohne kWh, 1200 → 1500 bezahlt
-        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200), Paid(1500, 45, 0.40)]);
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200), Paid(1500, 45, 0.40)], EnergyType.Elektro);
 
         Assert.Null(stats[1].ConsumptionPer100Km);
         Assert.Equal(0.0, stats[1].CostPer100Km!.Value, 3);
@@ -70,7 +70,7 @@ public sealed class FreeChargingTests : IDisposable
     [Fact]
     public void Free_entry_with_known_amount_counts_for_consumption()
     {
-        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200, 30)]);
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200, 30)], EnergyType.Elektro);
 
         Assert.Equal(15.0, stats[1].ConsumptionPer100Km!.Value, 3);
     }
@@ -80,7 +80,7 @@ public sealed class FreeChargingTests : IDisposable
     {
         // kWh und Betrag kommen erst mit der Abrechnung
         var pending = new FuelEntry { VehicleId = "v", OdometerKm = 1200 };
-        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), pending, Paid(1500, 45, 0.40)]);
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), pending, Paid(1500, 45, 0.40)], EnergyType.Elektro);
 
         Assert.True(pending.IsPricePending);
         Assert.Null(stats[1].ConsumptionPer100Km);
@@ -98,7 +98,7 @@ public sealed class FreeChargingTests : IDisposable
     [Fact]
     public void Report_counts_free_and_unknown_amount()
     {
-        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200), Paid(1500, 45, 0.40)]);
+        var stats = FuelStatistics.Calculate([Paid(1000, 40, 0.40), Free(1200), Paid(1500, 45, 0.40)], EnergyType.Elektro);
 
         var summary = StatisticsCalculator.Build(stats, StatisticsPeriod.All, new DateTime(2026, 12, 13)).Summary;
 

@@ -52,7 +52,7 @@ public sealed class TotalPriceTests : IDisposable
     public void Statistics_use_stored_total()
     {
         var first = new FuelEntry { VehicleId = "v", OdometerKm = 800, Amount = 30, PricePerUnit = 0.40, TotalPrice = 12.0 };
-        var stats = FuelStatistics.Calculate([first, Charging()]);
+        var stats = FuelStatistics.Calculate([first, Charging()], EnergyType.Elektro);
         var totals = FuelStatistics.CalculateTotals(stats);
 
         Assert.Equal(12.0 + 16.53, totals.TotalCost, 2);

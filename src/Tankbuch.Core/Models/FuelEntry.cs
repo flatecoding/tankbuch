@@ -62,6 +62,14 @@ public class FuelEntry : ISyncEntity
     [Ignore]
     public bool HasAmount => Amount is > 0;
 
+    /// <summary>
+    /// Nicht erfasste Tankung: Platzhalter ohne Menge und Betrag, nicht voll. Er verhindert, dass für eine
+    /// Lücke ein zu niedriger Verbrauch berechnet wird, und wird nie mehr nachgetragen – zählt deshalb nicht als
+    /// offene Abrechnung. Beim Elektroauto nicht: Dort kann eine solche Ladung noch auf die Abrechnung warten.
+    /// </summary>
+    public bool IsMissedRefuel(EnergyType energyType) =>
+        !energyType.IsElectric() && Amount is null && TotalPrice is null && !IsFull && !IsFree;
+
     /// <summary>Vorschlag für den Gesamtbetrag: Menge × Preis, auf Cent gerundet.</summary>
     public static double CalculateTotal(double amount, double pricePerUnit) =>
         Math.Round(amount * pricePerUnit, 2, MidpointRounding.AwayFromZero);
