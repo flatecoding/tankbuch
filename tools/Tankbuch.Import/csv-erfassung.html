@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tankbuch – CSV erfassen</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
+  label.check { flex-direction: row; align-items: center; padding-bottom: .4rem; }
+  input[type=text] { font: inherit; padding: .35rem .5rem; width: 8rem; }
+  button { font: inherit; padding: .35rem .9rem; cursor: pointer; }
+  #message { min-height: 1.4em; color: #d9480f; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { padding: .35rem .5rem; border-bottom: 1px solid #8884; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.suspicious td { background: #f59f0033; }
+  .actions { display: flex; gap: .75rem; }
+</style>
+</head>
+<body>
+<h1>Einträge erfassen</h1>
+<p>Enter übernimmt die Zeile. Datum z.&nbsp;B. <code>150126</code>, <code>15.1.26</code> oder <code>15.1.</code></p>
+
+<form id="form" autocomplete="off">
+  <label>Datum <input type="text" id="date"></label>
+  <label>km-Stand <input type="text" id="km" inputmode="numeric"></label>
+  <label>Preis pro Liter (€) <input type="text" id="price" inputmode="decimal"></label>
+  <label>Tankmenge (l) <input type="text" id="amount" inputmode="decimal"></label>
+  <label>Gesamtpreis (€) <input type="text" id="total" inputmode="decimal"></label>
+  <label class="check"><input type="checkbox" id="partial"> Teilbetankung</label>
+  <button type="submit" id="submit">Hinzufügen</button>
+  <button type="button" id="cancel" hidden>Abbrechen</button>
+</form>
+<p id="message" role="alert"></p>
+
+<table>
+  <thead><tr><th>Datum</th><th>km</th><th>€/l</th><th>Liter</th><th>Gesamt €</th><th>Teil</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<div class="actions">
+  <button type="button" id="load">CSV laden</button>
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
+  <button type="button" id="save">CSV speichern</button>
+  <button type="button" id="clear">Liste leeren</button>
+  <span id="count"></span>
+</div>
+
+<script>
+const STORAGE_KEY = 'tankbuch-csv-erfassung';
+const $ = id => document.getElementById(id);
+
+let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let editing = null;       // Eintrag, der gerade korrigiert wird
+let totalIsManual = false;
+
+// Ohne Jahr gilt das laufende Jahr, läge das Datum in der Zukunft, das Vorjahr (wie in der App).
+function parseDate(text) {
+  let parts = text.trim().split(/[.\/\- ,]+/).filter(Boolean);
+  if (!parts.length || parts.some(p => !/^\d+$/.test(p))) return null;
+  if (parts.length === 1) {
+    const d = parts[0];
+    if (![4, 6, 8].includes(d.length)) return null;
+    parts = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean);
+  }
+  if (parts.length < 2 || parts.length > 3) return null;
+  const [dayText, monthText, yearText] = parts;
+  if (dayText.length > 2 || monthText.length > 2 || (yearText && ![2, 4].includes(yearText.length))) return null;
+
+  const today = new Date();
+  const day = Number(dayText), month = Number(monthText);
+  let year = yearText ? Number(yearText) + (yearText.length === 2 ? 2000 : 0) : today.getFullYear();
+  if (!yearText && new Date(year, month - 1, day) > today) year--;
+
+  const date = new Date(year, month - 1, day);
+  if (date.getMonth() !== month - 1 || date.getDate() !== day || year < 1900 || date > today) return null;
+  const pad = n => String(n).padStart(2, '0');
+  return { iso: `${year}-${pad(month)}-${pad(day)}`, text: `${pad(day)}.${pad(month)}.${year}` };
+}
+
+// Komma oder Punkt als Dezimaltrenner; leer → null, ungültig → NaN
+function parseNumber(text) {
+  const t = text.replace(/[€\s]/g, '').replace(',', '.');
+  if (!t) return null;
+  return /^\d+(\.\d+)?$|^\.\d+$/.test(t) ? Number(t) : NaN;
+}
+
+function parseKm(text) {
+  const t = text.replace(/[.\s]/g, '');
+  return /^\d+$/.test(t) && Number(t) > 0 ? Number(t) : null;
+}
+
+const format = (value, digits) =>
+  value === null ? '' : value.toLocaleString('de-DE', { useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: 4 });
+
+function updateTotal() {
+  if (totalIsManual) return;
+  const price = parseNumber($('price').value), amount = parseNumber($('amount').value);
+  $('total').value = price > 0 && amount > 0
+    ? format(Math.round((price * amount + Number.EPSILON) * 100) / 100, 2)
+    : '';
+}
+
+function resetForm() {
+  $('form').reset();
+  editing = null;
+  totalIsManual = false;
+  $('submit').textContent = 'Hinzufügen';
+  $('cancel').hidden = true;
+  $('message').textContent = '';
+  $('date').focus();
+}
+
+function fail(id, text) {
+  $('message').textContent = text;
+  $(id).focus();
+}
+
+function submit(event) {
+  event.preventDefault();
+  const date = parseDate($('date').value);
+  if (!date) return fail('date', 'Datum nicht lesbar oder in der Zukunft.');
+  const km = parseKm($('km').value);
+  if (km === null) return fail('km', 'km-Stand fehlt oder ist keine ganze Zahl.');
+  const values = {};
+  for (const [id, name] of [['price', 'Preis'], ['amount', 'Tankmenge'], ['total', 'Gesamtpreis']]) {
+    values[id] = parseNumber($(id).value);
+    if (Number.isNaN(values[id])) return fail(id, `${name} ist keine Zahl.`);
+  }
+  if (values.amount === 0) return fail('amount', 'Tankmenge muss größer als 0 sein.');
+  if (entries.some(e => e !== editing && e.iso === date.iso && e.km === km)) {
+    return fail('date', 'Diesen Eintrag (Datum und km) gibt es schon in der Liste.');
+  }
+
+  const entry = { iso: date.iso, date: date.text, km, ...values, partial: $('partial').checked, manual: totalIsManual };
+  if (editing) entries[entries.indexOf(editing)] = entry;
+  else entries.push(entry);
+  store();
+  resetForm();
+}
+
+function edit(entry) {
+  resetForm();
+  editing = entry;
+  totalIsManual = entry.manual;
+  $('date').value = entry.date;
+  $('km').value = entry.km;
+  $('price').value = format(entry.price, 3);
+  $('amount').value = format(entry.amount, 2);
+  $('total').value = format(entry.total, 2);
+  $('partial').checked = entry.partial;
+  $('submit').textContent = 'Übernehmen';
+  $('cancel').hidden = false;
+}
+
+function store() {
+  entries.sort((a, b) => a.iso.localeCompare(b.iso) || a.km - b.km);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  render();
+}
+
+function render() {
+  $('rows').replaceChildren(...entries.map((entry, i) => {
+    const row = document.createElement('tr');
+    if (i > 0 && entry.km < entries[i - 1].km) {
+      row.className = 'suspicious';
+      row.title = 'km-Stand kleiner als beim früheren Eintrag';
+    }
+    const cells = [entry.date, entry.km, format(entry.price, 3), format(entry.amount, 2),
+                   format(entry.total, 2), entry.partial ? 'ja' : ''];
+    for (const text of cells) row.insertCell().textContent = text;
+    const actions = row.insertCell();
+    for (const [label, action] of [['Ändern', () => edit(entry)],
+                                   ['Löschen', () => { entries.splice(entries.indexOf(entry), 1); resetForm(); store(); }]]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = action;
+      actions.append(button, ' ');
+    }
+    return row;
+  }));
+  $('count').textContent = `${entries.length} Einträge`;
+}
+
+// Spalten und Schreibweise passend zum Import-Tool
+function toCsv() {
+  const lines = entries.map(e => [e.date, e.km, format(e.amount, 2), format(e.price, 3),
+                                  format(e.total, 2), e.partial ? 'nein' : ''].join(';'));
+  return ['Datum;km;Menge;Preis;Gesamt;Voll', ...lines].join('\n') + '\n';
+}
+
+// Liest eine gespeicherte CSV und ergänzt die Liste; vorhandene Einträge (Datum + km) bleiben, wie sie sind.
+function loadCsv(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map((line, i) => ({
+    number: i + 1,
+    fields: line.split(';').map(f => f.trim().replace(/^"(.*)"$/, '$1')),
+    skip: !line.replace(/[;\s]/g, '') || line.trim().startsWith('#')
+  })).filter(line => !line.skip);
+  if (!lines.length) return 'Die Datei ist leer.';
+
+  const header = lines.shift().fields.map(f => f.toLowerCase());
+  const known = ['datum', 'km', 'menge', 'preis', 'gesamt', 'voll'];
+  if (!header.includes('datum') || !header.includes('km')) {
+    return 'Nicht geladen: Die Spalten Datum und km fehlen (Trennzeichen muss ; sein).';
+  }
+  // Was dieses Tool nicht kennt, ginge beim Speichern verloren – dann lieber gar nicht laden.
+  if (lines.some(line => line.fields.some((f, i) => f && !known.includes(header[i])))) {
+    return 'Nicht geladen: Die Datei enthält weitere Spalten (z. B. Kostenlos oder Notiz).';
+  }
+
+  let added = 0, existing = 0;
+  const invalid = [];
+  for (const line of lines) {
+    const field = name => line.fields[header.indexOf(name)] || '';
+    const date = parseDate(field('datum'));
+    const km = parseKm(field('km'));
+    const amount = parseNumber(field('menge')), price = parseNumber(field('preis')), total = parseNumber(field('gesamt'));
+    const full = field('voll').toLowerCase();
+    if (!date || km === null || [amount, price, total].some(Number.isNaN) || amount === 0
+        || !['', 'ja', 'j', 'x', '1', 'nein', 'n', '0'].includes(full)) {
+      invalid.push(line.number);
+    } else if (entries.some(e => e.iso === date.iso && e.km === km)) {
+      existing++;
+    } else {
+      const computed = price > 0 && amount > 0 ? Math.round((price * amount + Number.EPSILON) * 100) / 100 : null;
+      entries.push({ iso: date.iso, date: date.text, km, price, amount, total,
+                     partial: ['nein', 'n', '0'].includes(full), manual: total !== null && total !== computed });
+      added++;
+    }
+  }
+  resetForm();
+  store();
+  return `${added} Einträge geladen.`
+    + (existing ? ` ${existing} waren schon in der Liste.` : '')
+    + (invalid.length ? ` Nicht lesbar und ausgelassen: Zeile ${invalid.join(', ')}.` : '');
+}
+
+function save() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([toCsv()], { type: 'text/csv;charset=utf-8' }));
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  link.download = `Tankdaten_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_`
+    + `${pad(now.getHours())}${pad(now.getMinutes())}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+$('form').addEventListener('submit', submit);
+$('price').addEventListener('input', updateTotal);
+$('amount').addEventListener('input', updateTotal);
+// Von Hand geänderter Gesamtpreis bleibt stehen; Feld leeren → wird wieder berechnet
+$('total').addEventListener('input', () => { totalIsManual = $('total').value.trim() !== ''; });
+$('total').addEventListener('change', updateTotal);
+$('date').addEventListener('blur', () => {
+  const date = parseDate($('date').value);
+  if (date) $('date').value = date.text;
+});
+$('cancel').onclick = resetForm;
+$('save').onclick = save;
+$('load').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  const result = loadCsv(await file.text());
+  $('file').value = '';   // dieselbe Datei kann erneut gewählt werden
+  $('message').textContent = result;
+};
+$('clear').onclick = () => {
+  if (confirm('Wirklich alle Einträge aus der Liste entfernen?')) {
+    entries = [];
+    resetForm();
+    store();
+  }
+};
+
+render();
+$('date').focus();
+</script>
+</body>
+</html>
