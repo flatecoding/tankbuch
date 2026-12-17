@@ -165,14 +165,25 @@ deliberately not part of the app, since most users only add new entries.
 
    `-`, `—` and `?` count as empty. Without a total the entry is imported as "billing pending".
    English column names (`Date;Odometer;Amount;Price;Total;Full;Free;Notes`) work as well.
-4. Dry run – checks everything and changes nothing:
+
+   Alternatively enter the rows in the browser with `tools/Tankbuch.Import/csv-erfassung.html` (offline, German
+   UI; date, odometer, price, litres, total and partial fill only). It saves `Tankdaten_yyyymmdd_hhmm.csv` and
+   can load such a file again to continue.
+4. Dry run (without `--apply`) – checks everything and changes nothing:
    ```
-   dotnet run --project tools/Tankbuch.Import -- tankbuch.db --vehicle "Peugeot" --csv peugeot.csv
+   dotnet run --project tools/Tankbuch.Import -- tankbuch.db --vehicle "Seat" --csv ~/Downloads/Tankdaten_20261217_0801.csv
    ```
-   It lists every row with errors (unreadable date, missing odometer) and hints: total far off amount × price
-   (swapped columns?), odometer lower than on an earlier date, estimated values.
-5. Import with `--apply`. A backup `tankbuch.db.backup-…` is created first. Rows with the same date and odometer
-   as an existing entry are skipped, so the import can be repeated after fixing the CSV.
+   The CSV is checked against a temporary copy of the database. Every row is listed as new, already present or
+   faulty (unreadable date, missing odometer), with hints: total far off amount × price (swapped columns?),
+   odometer lower than on an earlier date, estimated values.
+5. Import (with `--apply`):
+   ```
+   dotnet run --project tools/Tankbuch.Import -- tankbuch.db --vehicle "Seat" --csv ~/Downloads/Tankdaten_20261217_0801.csv --apply
+   ```
+   Same checks, but the new rows are written to `tankbuch.db`, after a backup `tankbuch.db.backup-…` has been
+   created. Faulty rows abort the import; add `--skip-invalid` to import only the valid ones. Hints do not stop
+   it, so check them in the dry run. Rows with the same date and odometer as an existing entry are skipped: the
+   import can be repeated, but it does not correct entries that were already imported.
 6. Upload `tankbuch.db` again (or import it in the app). The phones pick up the new entries on the next sync;
    entries they added in the meantime are kept, because sync merges record by record.
 
