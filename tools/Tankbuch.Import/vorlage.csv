@@ -1,0 +1,10 @@
+Datum;km;Menge;Preis;Gesamt;Voll;Kostenlos;Notiz
+# Beispiele – Zeilen mit # werden ignoriert. Menge in kWh bzw. Litern, Preis pro kWh bzw. Liter.
+# Normale Ladung, Gesamtpreis wie abgerechnet (darf von Menge x Preis abweichen)
+#15.01.26;20500;40,2;0,40;15,98;;;
+# Nur Preis und Menge bekannt: Gesamtpreis wird berechnet
+#22.01.26;20700;35,5;0,42;;;;
+# Kostenlos bei Familie/Freunden, kWh unbekannt
+#30.01.26;20850;;;;;x;Familie
+# Abrechnung fehlt noch
+#05.02.26;21010;;0,50;;;;Rechnung folgt

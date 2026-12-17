@@ -23,6 +23,7 @@ src/Tankbuch.App/           MAUI app (net10.0-android)
   Charts/                   Column and line charts drawn with MAUI Graphics (no third-party library)
   ViewModels/ Views/        MVVM with CommunityToolkit.Mvvm
   Platforms/Android/        MainActivity, OAuth callback, WorkManager background sync, per-app language config
+tools/Tankbuch.Import/      One-off CSV import of old entries into a tankbuch.db (command line)
 tests/Tankbuch.Core.Tests/  xUnit tests for statistics, merging, sync, cloud clients, URL normalisation, translations
 ```
 
@@ -142,6 +143,39 @@ fast chargers, seasonal consumption, two pending prices). Your own vehicles stay
 deletes only the example vehicles. The section is hidden for Nextcloud profiles and in release builds, so no
 example data ends up in Nextcloud.
 
+## Importing old entries (one-off)
+
+Older entries, e.g. from a paper log book, can be imported once with a small command-line tool. It is
+deliberately not part of the app, since most users only add new entries.
+
+1. Create the vehicle in the app and sync on every phone.
+2. Get a copy of the database: download `tankbuch.db` from Nextcloud/cloud storage, or use the export in the app.
+3. Fill in a CSV file, e.g. in LibreOffice, saved with `;` as separator. Template: `tools/Tankbuch.Import/vorlage.csv`
+
+   | Column | Content |
+   |---|---|
+   | `Datum` | date, e.g. `26.11.25` or `26.11.2025` (required) |
+   | `km` | total odometer reading (required) |
+   | `Menge` | litres or kWh, `ca. 25` is accepted (stored as 25, with a note in the output) |
+   | `Preis` | price per litre/kWh |
+   | `Gesamt` | total paid – kept as is, even if it differs from amount × price |
+   | `Voll` | `nein` for a partial fill (default: full) |
+   | `Kostenlos` | `x` for free charging, e.g. at family or friends – only date and km needed |
+   | `Notiz` | free text |
+
+   `-`, `—` and `?` count as empty. Without a total the entry is imported as "billing pending".
+   English column names (`Date;Odometer;Amount;Price;Total;Full;Free;Notes`) work as well.
+4. Dry run – checks everything and changes nothing:
+   ```
+   dotnet run --project tools/Tankbuch.Import -- tankbuch.db --vehicle "Peugeot" --csv peugeot.csv
+   ```
+   It lists every row with errors (unreadable date, missing odometer) and hints: total far off amount × price
+   (swapped columns?), odometer lower than on an earlier date, estimated values.
+5. Import with `--apply`. A backup `tankbuch.db.backup-…` is created first. Rows with the same date and odometer
+   as an existing entry are skipped, so the import can be repeated after fixing the CSV.
+6. Upload `tankbuch.db` again (or import it in the app). The phones pick up the new entries on the next sync;
+   entries they added in the meantime are kept, because sync merges record by record.
+
 ## Synchronisation
 
 Every device works with a local SQLite database (works offline). During a sync:
@@ -243,7 +277,7 @@ with `AppResources.EntriesPendingCount.Fmt(3)`.
 
 ## Possible extensions
 
-- CSV import of old entries from the paper log / CSV export
+- CSV export
 - App lock via fingerprint
 - Currency setting per profile (instead of the device region)
 - iOS: add `net10.0-ios` and implement background sync via `BGTaskScheduler` (requires a Mac)

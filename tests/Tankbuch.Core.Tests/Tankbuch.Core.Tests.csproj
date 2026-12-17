@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Tankbuch.Core\Tankbuch.Core.csproj" />
+    <ProjectReference Include="..\..\tools\Tankbuch.Import\Tankbuch.Import.csproj" />
   </ItemGroup>
 
 </Project>
