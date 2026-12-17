@@ -13,7 +13,9 @@
   input[type=text] { font: inherit; padding: .35rem .5rem; width: 8rem; }
   button { font: inherit; padding: .35rem .9rem; cursor: pointer; }
   #message { min-height: 1.4em; color: #d9480f; }
-  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  .table-scroll { max-height: 60vh; overflow-y: auto; margin: 1rem 0; scroll-padding-top: 2.5rem; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { position: sticky; top: 0; background: Canvas; box-shadow: inset 0 -1px #8884; }
   th, td { padding: .35rem .5rem; border-bottom: 1px solid #8884; text-align: right; }
   th:first-child, td:first-child { text-align: left; }
   tr.suspicious td { background: #f59f0033; }
@@ -22,7 +24,8 @@
 </head>
 <body>
 <h1>Einträge erfassen</h1>
-<p>Enter übernimmt die Zeile. Datum z.&nbsp;B. <code>150126</code>, <code>15.1.26</code> oder <code>15.1.</code></p>
+<p>Enter übernimmt die Zeile. Datum z.&nbsp;B. <code>150126</code>, <code>15.1.26</code> oder <code>15.1.</code><br>
+Preis und Menge gehen auch ohne Komma: <code>1099</code> → 1,099&nbsp;€, <code>99,9</code> → 0,999&nbsp;€, <code>4349</code> → 43,49&nbsp;l</p>
 
 <form id="form" autocomplete="off">
   <label>Datum <input type="text" id="date"></label>
@@ -36,10 +39,12 @@
 </form>
 <p id="message" role="alert"></p>
 
+<div class="table-scroll">
 <table>
   <thead><tr><th>Datum</th><th>km</th><th>€/l</th><th>Liter</th><th>Gesamt €</th><th>Teil</th><th></th></tr></thead>
   <tbody id="rows"></tbody>
 </table>
+</div>
 
 <div class="actions">
   <button type="button" id="load">CSV laden</button>
@@ -88,6 +93,29 @@ function parseNumber(text) {
   return /^\d+(\.\d+)?$|^\.\d+$/.test(t) ? Number(t) : NaN;
 }
 
+// Kurzschreibweise im Formular: ohne Komma zählen die letzten Stellen als Nachkommastellen
+// (Preis 1099 → 1,099, Menge 969 → 9,69). Ein Preis ab 10 mit Komma ist in Cent gemeint (99,9 → 0,999).
+function parsePrice(text) {
+  const value = parseNumber(text);
+  if (!(value > 0)) return value;
+  if (!/[.,]/.test(text)) return value / 1000;
+  return value >= 10 ? Math.round(value * 100) / 10000 : value;
+}
+
+function parseAmount(text) {
+  const value = parseNumber(text);
+  return value > 0 && !/[.,]/.test(text) ? value / 100 : value;
+}
+
+const formParsers = { price: parsePrice, amount: parseAmount, total: parseNumber };
+
+// Beim Verlassen des Felds die Kurzschreibweise ausschreiben
+function expandInput(id, digits) {
+  const value = formParsers[id]($(id).value);
+  if (value !== null && !Number.isNaN(value)) $(id).value = format(value, digits);
+  updateTotal();
+}
+
 function parseKm(text) {
   const t = text.replace(/[.\s]/g, '');
   return /^\d+$/.test(t) && Number(t) > 0 ? Number(t) : null;
@@ -98,7 +126,7 @@ const format = (value, digits) =>
 
 function updateTotal() {
   if (totalIsManual) return;
-  const price = parseNumber($('price').value), amount = parseNumber($('amount').value);
+  const price = parsePrice($('price').value), amount = parseAmount($('amount').value);
   $('total').value = price > 0 && amount > 0
     ? format(Math.round((price * amount + Number.EPSILON) * 100) / 100, 2)
     : '';
@@ -127,7 +155,7 @@ function submit(event) {
   if (km === null) return fail('km', 'km-Stand fehlt oder ist keine ganze Zahl.');
   const values = {};
   for (const [id, name] of [['price', 'Preis'], ['amount', 'Tankmenge'], ['total', 'Gesamtpreis']]) {
-    values[id] = parseNumber($(id).value);
+    values[id] = formParsers[id]($(id).value);
     if (Number.isNaN(values[id])) return fail(id, `${name} ist keine Zahl.`);
   }
   if (values.amount === 0) return fail('amount', 'Tankmenge muss größer als 0 sein.');
@@ -139,6 +167,8 @@ function submit(event) {
   if (editing) entries[entries.indexOf(editing)] = entry;
   else entries.push(entry);
   store();
+  // Liste ist nach Datum sortiert: die übernommene Zeile im Scrollbereich sichtbar machen
+  $('rows').rows[entries.indexOf(entry)].scrollIntoView({ block: 'nearest' });
   resetForm();
 }
 
@@ -252,6 +282,8 @@ function save() {
 $('form').addEventListener('submit', submit);
 $('price').addEventListener('input', updateTotal);
 $('amount').addEventListener('input', updateTotal);
+$('price').addEventListener('change', () => expandInput('price', 3));
+$('amount').addEventListener('change', () => expandInput('amount', 2));
 // Von Hand geänderter Gesamtpreis bleibt stehen; Feld leeren → wird wieder berechnet
 $('total').addEventListener('input', () => { totalIsManual = $('total').value.trim() !== ''; });
 $('total').addEventListener('change', updateTotal);
