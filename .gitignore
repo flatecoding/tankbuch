@@ -70,6 +70,7 @@ launchSettings.local.json
 
 # Lokale Datenbanken und Sicherungen (Testdaten, Exporte aus der App)
 *.db
+*.db.backup-*
 *.db-shm
 *.db-wal
 *.sqlite
